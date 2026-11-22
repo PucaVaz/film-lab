@@ -1,0 +1,28 @@
+# Generates Velarium.xcodeproj with XcodeGen:  brew install xcodegen && xcodegen
+name: Velarium
+options:
+  bundleIdPrefix: com.velarium
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+packages:
+  VelariumCore:
+    path: Packages/VelariumCore
+targets:
+  Velarium:
+    type: application
+    supportedDestinations: [macOS, iOS]
+    sources: [App]
+    dependencies:
+      - package: VelariumCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.velarium.app
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "Velarium shoots photos through a film look."
