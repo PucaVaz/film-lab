@@ -133,7 +133,7 @@ public final class FilmRenderer: @unchecked Sendable {
         func make() throws -> MTLTexture {
             try gpu.makeTexture(width: width, height: height, format: .rgba16Float, private: true)
         }
-        let set = (try make(), try make(), try make(), try make(), try make())
+        let set = try (make(), make(), make(), make(), make())
         scratch = (width, height, set.0, set.1, set.2, set.3, set.4)
         return set
     }

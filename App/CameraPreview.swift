@@ -43,10 +43,11 @@ final class FilmPreviewRenderer: NSObject, MTKViewDelegate {
 
     func draw(in view: MTKView) {
         guard let drawable = view.currentDrawable,
-              let (cameraTexture, keepAlive) = camera.currentTexture(),
+              let current = camera.currentTexture(),
               let commands = gpu.queue.makeCommandBuffer(),
               let encoder = commands.makeComputeCommandEncoder()
         else { return }
+        let (cameraTexture, keepAlive) = current
         frame &+= 1
         let target = drawable.texture
         let mirror: Int32 = camera.isMirrored ? 1 : 0
