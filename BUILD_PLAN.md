@@ -7,8 +7,8 @@ Every op gets: one Swift file in `Ops/`, its kernel in `Shaders/`, one line in `
 and at least one known-value test. Whoever writes an op should be able to explain its formula,
 its parameters and its trap in the oral exam.
 
-## Step 1. Skeleton (done in this PR)
-PNG load/save keeping gray, Metal plumbing, Tools screen, Threshold and Gamma, tests.
+## Steps 1 to 9: written in PR #1, not yet compiled
+Skeleton, all 17 operations, film chain, gallery editor and camera are written. Next: build on a Mac, fix compile errors, run the tests, then test on real photos.
 
 ## Step 2. The other point operations
 Log transform, intensity slicing, histogram equalisation (histogram and CDF in Swift, remap on

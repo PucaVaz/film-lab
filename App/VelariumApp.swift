@@ -3,10 +3,37 @@ import SwiftUI
 @main
 struct VelariumApp: App {
     var body: some Scene {
-        WindowGroup {
-            // Step 1 of the build plan: the graded path (Tools) comes first.
-            // The camera, film grid and Film tab are added on top in later steps.
-            ToolsView()
+        #if os(macOS)
+        WindowGroup("Velarium") {
+            PhotoBoothView()
         }
+        .commands {
+            CommandGroup(after: .newItem) {
+                OpenToolsButton()
+            }
+        }
+
+        // Ferramentas on its own: open a PNG, run any of the 17 operations, save the result.
+        Window("Ferramentas", id: "ferramentas") {
+            ToolsWindow()
+                .preferredColorScheme(.dark)
+        }
+        #else
+        WindowGroup {
+            CameraScreen()
+                .preferredColorScheme(.dark)
+        }
+        #endif
     }
 }
+
+#if os(macOS)
+private struct OpenToolsButton: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Abrir Ferramentas") { openWindow(id: "ferramentas") }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+    }
+}
+#endif
