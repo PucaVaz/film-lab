@@ -19,10 +19,10 @@ public enum PDIError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .cannotRead: "Could not read that file as a PNG."
-        case .cannotWrite: "Could not write the PNG."
-        case .noMetal: "This device has no Metal GPU."
-        case .missingKernel(let name): "Metal kernel '\(name)' was not found."
+        case .cannotRead: "Não foi possível ler este arquivo como PNG."
+        case .cannotWrite: "Não foi possível salvar o PNG."
+        case .noMetal: "Este aparelho não tem GPU com Metal."
+        case .missingKernel(let name): "O kernel Metal '\(name)' não foi encontrado."
         }
     }
 }
@@ -45,6 +45,19 @@ public struct PDIImage: Sendable {
     }
 
     public var bytesPerRow: Int { width * kind.channels }
+
+    /// Copies a gray image into RGB (same value in R, G and B). RGB images come back unchanged.
+    public func toRGB() -> PDIImage {
+        guard kind == .gray else { return self }
+        var rgb = [UInt8](repeating: 255, count: width * height * 4)
+        for i in 0..<(width * height) {
+            let v = pixels[i]
+            rgb[i * 4] = v
+            rgb[i * 4 + 1] = v
+            rgb[i * 4 + 2] = v
+        }
+        return PDIImage(width: width, height: height, kind: .rgb, pixels: rgb)
+    }
 
     // MARK: Load
 

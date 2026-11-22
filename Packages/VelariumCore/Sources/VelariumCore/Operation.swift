@@ -1,12 +1,14 @@
 import Foundation
 
-/// One slider the UI shows for an operation.
+/// One control the UI shows for an operation: a slider, or a segmented picker when `choices` is set.
 public struct Parameter: Identifiable, Sendable {
     public let id: String
     public let label: String
     public let range: ClosedRange<Double>
     public let defaultValue: Double
     public let step: Double
+    /// When set, the value is an index into this list and the UI shows a picker instead of a slider.
+    public let choices: [String]?
 
     public init(id: String, label: String, range: ClosedRange<Double>, defaultValue: Double, step: Double) {
         self.id = id
@@ -14,27 +16,44 @@ public struct Parameter: Identifiable, Sendable {
         self.range = range
         self.defaultValue = defaultValue
         self.step = step
+        self.choices = nil
+    }
+
+    public init(id: String, label: String, choices: [String], defaultIndex: Int = 0) {
+        self.id = id
+        self.label = label
+        self.range = 0...Double(max(choices.count - 1, 1))
+        self.defaultValue = Double(defaultIndex)
+        self.step = 1
+        self.choices = choices
+    }
+
+    /// Window sizes are odd: 3, 5, 7, ...
+    public static func window(defaultValue: Double = 3, max: Double = 31) -> Parameter {
+        Parameter(id: "window", label: "Janela n×n", range: 3...max, defaultValue: defaultValue, step: 2)
     }
 }
 
-/// The five families from the feature overview, used to group the Tools list.
+/// The families from the feature overview, used to group the Ferramentas list.
 public enum OperationFamily: String, CaseIterable, Sendable {
-    case tone = "Tone"
-    case colour = "Colour"
-    case blurAndSharpen = "Blur and sharpen"
-    case frequency = "Frequency"
-    case noise = "Noise and repair"
+    case tone = "Tom"
+    case colour = "Cor"
+    case spatial = "Suavização e realce"
+    case frequency = "Domínio da frequência"
+    case noise = "Ruído e restauração"
 }
 
-/// Every one of the 17 course operations conforms to this. The Tools tab only talks to this
-/// protocol, so adding an op means adding one file and one line in `Operations.all`.
+/// Every course operation conforms to this. The Ferramentas tab only talks to this protocol,
+/// so adding an op means adding one file and one line in `Operations.all`.
 public protocol Operation: Sendable {
     var id: String { get }
     var name: String { get }
     var family: OperationFamily { get }
     var parameters: [Parameter] { get }
-    /// False for ops that need colour, like the RGB and HSV splits. The UI greys them out on gray images.
+    /// False for ops that need colour, like the RGB and HSV splits. The UI disables them on gray images.
     var worksOnGray: Bool { get }
+    /// True when the UI should show the before and after histograms (histogram equalisation).
+    var showsHistograms: Bool { get }
 
     /// `values` holds one number per entry in `parameters`, in the same order.
     func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage
@@ -42,13 +61,41 @@ public protocol Operation: Sendable {
 
 public extension Operation {
     var worksOnGray: Bool { true }
+    var showsHistograms: Bool { false }
     var defaultValues: [Double] { parameters.map(\.defaultValue) }
 }
 
+/// Converts a window size n (odd) into the radius the kernels use: n = 2r + 1.
+func radius(fromWindow n: Double) -> Int32 {
+    Int32(max(1, (Int(n.rounded()) - 1) / 2))
+}
+
 public enum Operations {
-    /// Order here is the order in the Tools list. See BUILD_PLAN.md for the remaining 15.
+    /// Order here is the order in the Ferramentas list.
     public static let all: [any Operation] = [
+        // Tom
         Threshold(),
+        LogTransform(),
         Gamma(),
+        HistogramEqualization(),
+        IntensitySlicing(),
+        // Cor
+        RGBSplit(),
+        HSVSplit(),
+        // Suavização e realce
+        GaussianBlur(),
+        OrderStatisticFilter(kind: .median),
+        OrderStatisticFilter(kind: .minimum),
+        OrderStatisticFilter(kind: .maximum),
+        UnsharpMask(),
+        Laplacian(),
+        Sobel(),
+        // Frequência
+        FrequencyFilter(shape: .gaussian),
+        FrequencyFilter(shape: .butterworth),
+        // Ruído e restauração
+        GaussianNoise(),
+        SaltAndPepperNoise(),
+        AdaptiveMedian(),
     ]
 }
