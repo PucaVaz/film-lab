@@ -86,6 +86,10 @@ final class VelariumUITests: XCTestCase {
             XCTAssertTrue(message.waitForExistence(timeout: Self.timeout), "\(operation.name) devia pedir imagem colorida")
             XCTAssertTrue(message.label.contains("precisa de uma imagem colorida"))
             XCTAssertEqual(app.descendants(matching: .any)["result-image"].value as? String, Self.emptyPanelValue)
+            for parameter in operation.parameters {
+                XCTAssertFalse(app.descendants(matching: .any)["param-\(parameter.id)"].exists,
+                               "\(operation.name) não devia mostrar controles numa imagem cinza")
+            }
             screenshot("2 cinza \(operation.name)")
         }
         let grayOperation = Operations.all.first { $0.worksOnGray }!

@@ -188,6 +188,7 @@ struct VolumenView: View {
                 }
             }
             .fullScreenCover(item: $editing) { shot in OfficinaView(shot: shot) }
+            .statusBarHidden()
             .alert("Erro", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
                 Button("OK") { importError = nil }
             } message: { Text(importError ?? "") }

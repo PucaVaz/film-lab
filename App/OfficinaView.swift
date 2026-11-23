@@ -53,6 +53,8 @@ struct OfficinaView: View {
         .preferredColorScheme(.dark)
         #if os(macOS)
         .frame(minWidth: 960, minHeight: 720)
+        #else
+        .statusBarHidden()
         #endif
         .task {
             do {
@@ -135,27 +137,34 @@ struct FilmTab: View {
     }
 
     private var preview: some View {
-        ZStack(alignment: .bottomLeading) {
-            Group {
-                if showOriginal, let cg = (working ?? original).makeCGImage() {
-                    Image(decorative: cg, scale: 1).resizable().scaledToFit()
-                } else if let rendered {
-                    Image(decorative: rendered, scale: 1).resizable().scaledToFit()
-                } else {
-                    ProgressView().tint(Palette.lutea)
-                }
+        Group {
+            if showOriginal, let cg = (working ?? original).makeCGImage() {
+                previewImage(cg)
+            } else if let rendered {
+                previewImage(rendered)
+            } else {
+                ProgressView().tint(Palette.lutea)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Text(showOriginal ? "Original" : "Segure para ver o original")
-                .font(.caption2)
-                .padding(6)
-                .background(.black.opacity(0.5), in: Capsule())
-                .padding(8)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { _ in showOriginal = true }
             .onEnded { _ in showOriginal = false })
+    }
+
+    /// The badge sits on the image itself, so it stays inside the picture at any aspect ratio.
+    private func previewImage(_ cgImage: CGImage) -> some View {
+        Image(decorative: cgImage, scale: 1)
+            .resizable()
+            .scaledToFit()
+            .overlay(alignment: .bottomLeading) {
+                Text(showOriginal ? "Original" : "Segure para ver o original")
+                    .font(.caption2)
+                    .padding(6)
+                    .background(.black.opacity(0.5), in: Capsule())
+                    .padding(8)
+            }
     }
 
     private var stockPicker: some View {

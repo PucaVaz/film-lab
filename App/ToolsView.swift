@@ -70,6 +70,11 @@ struct ToolsView: View {
         }
     }
 
+    /// Colour-only ops on a gray image: the message replaces the controls, which would do nothing.
+    private var cannotRunOnCurrentImage: Bool {
+        model.original != nil && !model.isAvailable
+    }
+
     private var resultCaption: String {
         guard let ms = model.lastMilliseconds, model.result != nil else { return "Resultado" }
         return String(format: "Resultado · %.1f ms", ms)
@@ -95,17 +100,19 @@ struct ToolsView: View {
             if model.original == nil {
                 Text(allowsOpen ? "Abra um PNG para começar." : "Carregando a foto…")
                     .foregroundStyle(.secondary)
-            } else if !model.isAvailable {
+            } else if cannotRunOnCurrentImage {
                 Text("\(model.operation.name) precisa de uma imagem colorida.")
                     .foregroundStyle(Palette.lutea)
                     .accessibilityIdentifier("needs-colour")
             }
 
-            ForEach(Array(model.operation.parameters.enumerated()), id: \.element.id) { index, parameter in
-                ParameterControl(parameter: parameter, value: Binding(
-                    get: { model.values.indices.contains(index) ? model.values[index] : parameter.defaultValue },
-                    set: { model.set(index, to: $0) }
-                ))
+            if !cannotRunOnCurrentImage {
+                ForEach(Array(model.operation.parameters.enumerated()), id: \.element.id) { index, parameter in
+                    ParameterControl(parameter: parameter, value: Binding(
+                        get: { model.values.indices.contains(index) ? model.values[index] : parameter.defaultValue },
+                        set: { model.set(index, to: $0) }
+                    ))
+                }
             }
         }
         .frame(maxWidth: 680)
@@ -116,10 +123,28 @@ struct ToolsView: View {
 struct ParameterControl: View {
     let parameter: Parameter
     @Binding var value: Double
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
+    private static let regularLabelWidth: CGFloat = 150
+
+    // On an upright iPhone the label goes above the control, so segmented options keep their full names.
     var body: some View {
+        if sizeClass == .compact {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(parameter.label)
+                control
+            }
+        } else {
+            HStack {
+                Text(parameter.label).frame(width: Self.regularLabelWidth, alignment: .leading)
+                control
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var control: some View {
         HStack {
-            Text(parameter.label).frame(width: 150, alignment: .leading)
             if let choices = parameter.choices {
                 Picker(parameter.label, selection: Binding(get: { Int(value.rounded()) }, set: { value = Double($0) })) {
                     ForEach(Array(choices.enumerated()), id: \.offset) { index, name in
