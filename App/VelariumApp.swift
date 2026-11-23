@@ -2,6 +2,10 @@ import SwiftUI
 
 @main
 struct VelariumApp: App {
+    init() {
+        if UITestSupport.isActive { UITestSupport.seedVolumen() }
+    }
+
     var body: some Scene {
         #if os(macOS)
         WindowGroup("Velarium") {

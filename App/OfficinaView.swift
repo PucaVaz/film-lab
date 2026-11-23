@@ -20,6 +20,7 @@ struct OfficinaView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .accessibilityIdentifier("officina-tab")
                 .padding()
 
                 if let original {
@@ -39,6 +40,7 @@ struct OfficinaView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Fechar") { dismiss() }
+                        .accessibilityIdentifier("officina-close")
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button("Apagar", systemImage: "trash", role: .destructive) {
@@ -114,6 +116,7 @@ struct FilmTab: View {
                 Spacer()
                 if saving { ProgressView().controlSize(.small).tint(Palette.lutea) }
                 Button("Salvar PNG", systemImage: "square.and.arrow.down") { export() }
+                    .accessibilityIdentifier("film-save-png")
                     .buttonStyle(.borderedProminent)
                     .tint(Palette.lutea)
                     .foregroundStyle(Palette.nero)
@@ -168,6 +171,7 @@ struct FilmTab: View {
                             .foregroundStyle(stock.id == shot.stockID ? Palette.lutea : Palette.travertine)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("stock-\(stock.id)")
                 }
             }
             .padding(.horizontal)
@@ -189,6 +193,7 @@ struct FilmTab: View {
                 set: { shot.look[keyPath: key] = Float($0) }
             ), in: range)
             .tint(Palette.lutea)
+            .accessibilityIdentifier("film-slider-\(label)")
             Text(String(format: "%.2f", shot.look[keyPath: key]))
                 .monospacedDigit()
                 .frame(width: 44, alignment: .trailing)

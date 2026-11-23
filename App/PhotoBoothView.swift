@@ -82,6 +82,7 @@ struct PhotoBoothView: View {
             .buttonStyle(.plain)
             .keyboardShortcut(.return, modifiers: [])
             .accessibilityLabel("Fotografar")
+            .accessibilityIdentifier("shutter")
         }
         .frame(height: 72)
         .background(LinearGradient(colors: [Color(white: 0.22), Color(white: 0.12)], startPoint: .top, endPoint: .bottom))
@@ -103,6 +104,7 @@ struct PhotoBoothView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 3))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("shot-thumbnail")
                     .contextMenu {
                         Button("Apagar", role: .destructive) { volumen.delete(shot) }
                     }

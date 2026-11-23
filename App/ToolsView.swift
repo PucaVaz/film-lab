@@ -18,8 +18,10 @@ struct ToolsView: View {
             if model.operation.showsHistograms, let before = model.originalHistogram {
                 HStack(spacing: 12) {
                     HistogramChart(counts: before, title: "Histograma original")
+                        .accessibilityIdentifier("histogram-original")
                     if let after = model.resultHistogram {
                         HistogramChart(counts: after, title: "Histograma equalizado")
+                            .accessibilityIdentifier("histogram-result")
                     }
                 }
                 .frame(height: 110)
@@ -33,7 +35,11 @@ struct ToolsView: View {
             if allowsOpen {
                 ToolbarItem { Button("Abrir PNG", systemImage: "folder") { importing = true } }
             }
-            ToolbarItem { Button("Salvar PNG", systemImage: "square.and.arrow.down") { exporting = true }.disabled(model.result == nil) }
+            ToolbarItem {
+                Button("Salvar PNG", systemImage: "square.and.arrow.down") { exporting = true }
+                    .disabled(model.result == nil)
+                    .accessibilityIdentifier("tools-save-png")
+            }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.png]) { result in
             if case .success(let url) = result { model.load(from: url) }
@@ -59,8 +65,8 @@ struct ToolsView: View {
             ? AnyLayout(VStackLayout(spacing: 8))
             : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            ImagePanel(title: "Original", image: model.original)
-            ImagePanel(title: resultCaption, image: model.result, busy: model.isRunning)
+            ImagePanel(title: "Original", image: model.original, identifier: "original")
+            ImagePanel(title: resultCaption, image: model.result, busy: model.isRunning, identifier: "result")
         }
     }
 
@@ -84,6 +90,7 @@ struct ToolsView: View {
                 }
             }
             .tint(Palette.lutea)
+            .accessibilityIdentifier("op-picker")
 
             if model.original == nil {
                 Text(allowsOpen ? "Abra um PNG para começar." : "Carregando a foto…")
@@ -91,6 +98,7 @@ struct ToolsView: View {
             } else if !model.isAvailable {
                 Text("\(model.operation.name) precisa de uma imagem colorida.")
                     .foregroundStyle(Palette.lutea)
+                    .accessibilityIdentifier("needs-colour")
             }
 
             ForEach(Array(model.operation.parameters.enumerated()), id: \.element.id) { index, parameter in
@@ -120,9 +128,11 @@ struct ParameterControl: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .accessibilityIdentifier("param-\(parameter.id)")
             } else {
                 Slider(value: $value, in: parameter.range, step: parameter.step)
                     .tint(Palette.lutea)
+                    .accessibilityIdentifier("param-\(parameter.id)")
                 Text(String(format: parameter.step < 1 ? "%.2f" : "%.0f", value))
                     .monospacedDigit()
                     .frame(width: 52, alignment: .trailing)
@@ -135,6 +145,9 @@ struct ImagePanel: View {
     let title: String
     let image: PDIImage?
     var busy = false
+    /// Lets UI tests check whether the panel holds an image ("vazio" when it doesn't).
+    var identifier: String
+
 
     var body: some View {
         VStack(spacing: 4) {
@@ -154,7 +167,11 @@ struct ImagePanel: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("\(identifier)-image")
+            .accessibilityValue(image.map { "\($0.width)×\($0.height)" } ?? "vazio")
             Text(title).font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("\(identifier)-caption")
         }
     }
 }

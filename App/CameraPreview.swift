@@ -152,6 +152,8 @@ final class CameraModel {
     }
 
     func start() async {
+        // UI tests run without a camera and must not hit the permission prompt.
+        guard !UITestSupport.isActive else { return }
         cameraDenied = !(await camera.start())
     }
 
@@ -198,6 +200,7 @@ struct FilmGridOverlay: View {
                                 .border(Color.black, width: 1)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("grid-\(stock.id)")
                     }
                 }
             }

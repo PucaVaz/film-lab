@@ -30,12 +30,14 @@ struct CameraScreen: View {
                 Image(systemName: "slider.horizontal.3")
             }
             .accessibilityLabel("Ferramentas")
+            .accessibilityIdentifier("tools-button")
             Spacer()
             Button { model.showsGrid.toggle() } label: {
                 Text(model.stock.name.uppercased())
                     .font(.cameraLabel)
                     .foregroundStyle(Palette.lutea)
             }
+            .accessibilityIdentifier("film-name")
             Spacer()
             Button { model.camera.switchCamera() } label: {
                 Image(systemName: "arrow.triangle.2.circlepath.camera")
@@ -69,6 +71,9 @@ struct CameraScreen: View {
         .aspectRatio(3 / 4, contentMode: .fit)
         .frame(maxHeight: .infinity)
         .clipped()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("viewfinder")
         .gesture(DragGesture(minimumDistance: 30).onEnded { value in
             guard !model.showsGrid else { return }
             if value.translation.width < -30 { model.step(1) }
@@ -88,6 +93,7 @@ struct CameraScreen: View {
                                 .foregroundStyle(stock == model.stock ? Palette.lutea : .white)
                         }
                         .id(stock.id)
+                        .accessibilityIdentifier("strip-\(stock.id)")
                     }
                 }
                 .padding(.horizontal, 160)
@@ -114,6 +120,7 @@ struct CameraScreen: View {
                 .clipShape(RoundedRectangle(cornerRadius: 4))
             }
             .accessibilityLabel("Volumen")
+            .accessibilityIdentifier("volumen-button")
             Spacer()
             Button { model.shoot() } label: {
                 ZStack {
@@ -122,6 +129,7 @@ struct CameraScreen: View {
                 }
             }
             .accessibilityLabel("Fotografar")
+            .accessibilityIdentifier("shutter")
             Spacer()
             Button { model.showsGrid.toggle() } label: {
                 Image(systemName: "circle.grid.cross")
@@ -130,6 +138,7 @@ struct CameraScreen: View {
                     .frame(width: 48, height: 48)
             }
             .accessibilityLabel("Filmes")
+            .accessibilityIdentifier("film-grid-button")
         }
         .padding(.horizontal, 24)
         .frame(height: 120)
@@ -158,6 +167,7 @@ struct VolumenView: View {
                     ForEach(volumen.shots) { shot in
                         Button { editing = shot } label: { ShotThumbnail(shot: shot) }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("shot-thumbnail")
                     }
                 }
             }
