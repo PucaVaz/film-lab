@@ -146,7 +146,8 @@ final class CameraModel {
 
     init() {
         let gpu = GPU.shared
-        camera = CameraController(gpu: gpu)
+        let camera = CameraController(gpu: gpu)
+        self.camera = camera
         renderer = gpu.map { FilmPreviewRenderer(gpu: $0, camera: camera) }
     }
 
