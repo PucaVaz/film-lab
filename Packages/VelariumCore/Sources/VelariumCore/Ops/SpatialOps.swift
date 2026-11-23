@@ -4,7 +4,7 @@ import Foundation
 // Kernels are in Shaders/Spatial.metal. Pixels outside the image repeat the nearest edge pixel.
 
 /// Filtro gaussiano: weighted average with weights w = exp(−(x² + y²) / 2σ²), divided by their sum.
-public struct GaussianBlur: Operation {
+public struct GaussianBlur: ImageOperation {
     public let id = "gaussian"
     public let name = "Filtro gaussiano"
     public let family = OperationFamily.spatial
@@ -28,7 +28,7 @@ public struct GaussianBlur: Operation {
 
 /// Filtros de ordem: sort the n×n window and take the middle (mediana), the smallest (mínimo)
 /// or the largest (máximo). The median removes salt and pepper noise; min removes salt; max removes pepper.
-public struct OrderStatisticFilter: Operation {
+public struct OrderStatisticFilter: ImageOperation {
     public enum Kind: Int32, Sendable {
         case minimum = 0
         case maximum = 1
@@ -72,7 +72,7 @@ public struct OrderStatisticFilter: Operation {
 
 /// Máscara de nitidez (unsharp masking): g = f + k · (f − blur(f)).
 /// f − blur(f) is the detail ("mask"); k > 1 is high-boost filtering.
-public struct UnsharpMask: Operation {
+public struct UnsharpMask: ImageOperation {
     public let id = "unsharp"
     public let name = "Máscara de nitidez (unsharp)"
     public let family = OperationFamily.spatial
@@ -100,7 +100,7 @@ public struct UnsharpMask: Operation {
 /// Laplaciano: ∇²f ≈ (sum of the n×n window without the centre) − (n² − 1) · f(centre).
 /// For n = 3 this is the 8-neighbour kernel with −8 in the middle. Larger windows are rescaled to the
 /// same strength. "Laplaciano" shows ∇²f around mid gray (zero = gray); "Realce" shows g = f − c · ∇²f.
-public struct Laplacian: Operation {
+public struct Laplacian: ImageOperation {
     public let id = "laplacian"
     public let name = "Laplaciano"
     public let family = OperationFamily.spatial
@@ -128,7 +128,7 @@ public struct Laplacian: Operation {
 /// Sobel: Gx and Gy are a smoothing column times a derivative row. For n = 3:
 /// Gx = [1 2 1]ᵀ · [−1 0 1]. Larger n use the next binomial row (1 4 6 4 1 ...) the same way.
 /// The magnitude √(Gx² + Gy²) is the edge strength. Computed on the luminance.
-public struct Sobel: Operation {
+public struct Sobel: ImageOperation {
     public let id = "sobel"
     public let name = "Sobel"
     public let family = OperationFamily.spatial

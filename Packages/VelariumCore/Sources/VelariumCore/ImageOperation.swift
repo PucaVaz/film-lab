@@ -45,7 +45,7 @@ public enum OperationFamily: String, CaseIterable, Sendable {
 
 /// Every course operation conforms to this. The Ferramentas tab only talks to this protocol,
 /// so adding an op means adding one file and one line in `Operations.all`.
-public protocol Operation: Sendable {
+public protocol ImageOperation: Sendable {
     var id: String { get }
     var name: String { get }
     var family: OperationFamily { get }
@@ -59,7 +59,7 @@ public protocol Operation: Sendable {
     func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage
 }
 
-public extension Operation {
+public extension ImageOperation {
     var worksOnGray: Bool { true }
     var showsHistograms: Bool { false }
     var defaultValues: [Double] { parameters.map(\.defaultValue) }
@@ -72,7 +72,7 @@ func radius(fromWindow n: Double) -> Int32 {
 
 public enum Operations {
     /// Order here is the order in the Ferramentas list.
-    public static let all: [any Operation] = [
+    public static let all: [any ImageOperation] = [
         // Tom
         Threshold(),
         LogTransform(),

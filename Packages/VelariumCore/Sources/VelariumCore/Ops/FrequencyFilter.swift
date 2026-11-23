@@ -12,7 +12,7 @@ import Foundation
 /// A high-pass result is centred on zero, so it is stretched to 0...255 to be visible.
 ///
 /// No fftshift is done: instead D is measured with wrap-around (u and N − u are the same frequency).
-public struct FrequencyFilter: Operation {
+public struct FrequencyFilter: ImageOperation {
     public enum Shape: Sendable {
         case gaussian
         case butterworth

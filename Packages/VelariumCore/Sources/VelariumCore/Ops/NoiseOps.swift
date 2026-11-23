@@ -5,7 +5,7 @@ import Foundation
 
 /// Ruído gaussiano: s = r + n, n drawn from a normal distribution with mean μ and deviation σ
 /// (Box–Muller transform from two uniform numbers). Each colour channel gets its own noise.
-public struct GaussianNoise: Operation {
+public struct GaussianNoise: ImageOperation {
     public let id = "gaussian-noise"
     public let name = "Ruído gaussiano"
     public let family = OperationFamily.noise
@@ -32,7 +32,7 @@ public struct GaussianNoise: Operation {
 
 /// Ruído sal e pimenta: each pixel becomes black with probability Pp, white with probability Ps,
 /// and stays as it was otherwise.
-public struct SaltAndPepperNoise: Operation {
+public struct SaltAndPepperNoise: ImageOperation {
     public let id = "salt-pepper"
     public let name = "Ruído sal e pimenta"
     public let family = OperationFamily.noise
@@ -61,7 +61,7 @@ public struct SaltAndPepperNoise: Operation {
 /// Stage A: if zmin < zmed < zmax go to stage B, else grow the window; past Smax output zmed.
 /// Stage B: if zmin < zxy < zmax keep zxy (not noise), else output zmed.
 /// Removes dense salt and pepper while keeping more detail than a plain median.
-public struct AdaptiveMedian: Operation {
+public struct AdaptiveMedian: ImageOperation {
     public let id = "adaptive-median"
     public let name = "Mediana adaptativa"
     public let family = OperationFamily.noise

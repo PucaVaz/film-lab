@@ -5,7 +5,7 @@ import Foundation
 
 /// Limiarização: s = 255 if r >= T, else 0.
 /// On colour images r is the luminance 0.299 R + 0.587 G + 0.114 B, so the result is black and white.
-public struct Threshold: Operation {
+public struct Threshold: ImageOperation {
     public let id = "threshold"
     public let name = "Limiarização"
     public let family = OperationFamily.tone
@@ -32,7 +32,7 @@ public struct Threshold: Operation {
 /// Transformação logarítmica: s = c · log(1 + r).
 /// With r in 0...255 the curve is divided by log(256) so c = 1 maps 255 to 255.
 /// It stretches the dark values and compresses the bright ones.
-public struct LogTransform: Operation {
+public struct LogTransform: ImageOperation {
     public let id = "log"
     public let name = "Transformação logarítmica"
     public let family = OperationFamily.tone
@@ -53,7 +53,7 @@ public struct LogTransform: Operation {
 
 /// Transformação de potência (gama): s = c · r^γ, with r and s in 0...1.
 /// γ < 1 brightens the shadows, γ > 1 darkens them. Applied to each channel.
-public struct Gamma: Operation {
+public struct Gamma: ImageOperation {
     public let id = "gamma"
     public let name = "Transformação de potência (gama)"
     public let family = OperationFamily.tone
@@ -78,7 +78,7 @@ public struct Gamma: Operation {
 /// Fatiamento de intensidade: values inside [A, B] become white.
 /// Outside the range they become black (binary) or are kept as they were.
 /// On colour images the test uses the luminance and the kept pixels keep their colour.
-public struct IntensitySlicing: Operation {
+public struct IntensitySlicing: ImageOperation {
     public let id = "slicing"
     public let name = "Fatiamento de intensidade"
     public let family = OperationFamily.tone
@@ -114,7 +114,7 @@ public struct IntensitySlicing: Operation {
 /// 3. Map each value v to round((CDF(v) − CDFmin) / (N − CDFmin) · 255).
 /// On colour images this is done on V = max(R, G, B) from HSV, and R, G, B are scaled by V'/V,
 /// which changes brightness but keeps hue and saturation.
-public struct HistogramEqualization: Operation {
+public struct HistogramEqualization: ImageOperation {
     public let id = "equalize"
     public let name = "Equalização de histograma"
     public let family = OperationFamily.tone

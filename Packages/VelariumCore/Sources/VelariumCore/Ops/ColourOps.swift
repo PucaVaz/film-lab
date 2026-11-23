@@ -1,7 +1,7 @@
 import Foundation
 
 /// Separar canais RGB: shows one channel of a colour image as a gray image.
-public struct RGBSplit: Operation {
+public struct RGBSplit: ImageOperation {
     public let id = "rgb"
     public let name = "Separar canais RGB"
     public let family = OperationFamily.colour
@@ -24,7 +24,7 @@ public struct RGBSplit: Operation {
 
 /// Separar canais HSV: converts to hue, saturation and value and shows one of them as gray.
 /// V = max(R,G,B), S = (V − min) / V, H = angle on the colour wheel (0...360°, shown as 0...255).
-public struct HSVSplit: Operation {
+public struct HSVSplit: ImageOperation {
     public let id = "hsv"
     public let name = "Separar canais HSV"
     public let family = OperationFamily.colour

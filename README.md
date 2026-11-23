@@ -53,7 +53,7 @@ Gray PNGs stay 8-bit gray from load to save.
 - `Packages/VelariumCore` — the image processing engine, shared by Mac and iPhone.
   - `PDIImage.swift` PNG load/save through ImageIO.
   - `GPU.swift` runs Metal kernels (convention: inputs, then output, params at buffer 0).
-  - `Operation.swift` the protocol every op follows and the list Ferramentas shows.
+  - `ImageOperation.swift` the protocol every op follows and the list Ferramentas shows.
   - `Ops/` one file per family, each op documented with its formula.
   - `Shaders/` the Metal kernels: `Pointwise`, `Spatial`, `Noise`, `Film`.
   - `Film.swift` the film stocks and the renderer that chains tone, colour, halation, softness, grain.

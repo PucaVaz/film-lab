@@ -9,7 +9,7 @@ final class ToolsModel {
     private(set) var result: PDIImage?
     private(set) var originalHistogram: [Int]?
     private(set) var resultHistogram: [Int]?
-    private(set) var operation: any Operation = Operations.all[0]
+    private(set) var operation: any ImageOperation = Operations.all[0]
     var values: [Double] = Operations.all[0].defaultValues
     private(set) var lastMilliseconds: Double?
     private(set) var isRunning = false
@@ -39,7 +39,7 @@ final class ToolsModel {
         }
     }
 
-    func select(_ op: any Operation) {
+    func select(_ op: any ImageOperation) {
         operation = op
         values = op.defaultValues
         run()
