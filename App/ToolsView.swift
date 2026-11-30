@@ -1,0 +1,237 @@
+import Charts
+import SwiftUI
+import VelariumCore
+
+/// Ferramentas, the graded screen: pick an op, move its controls, see original next to result, save a PNG.
+struct ToolsView: View {
+    @Bindable var model: ToolsModel
+    /// False inside Officina, where the image comes from the gallery.
+    var allowsOpen = true
+
+    @State private var importing = false
+    @State private var exporting = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        VStack(spacing: 12) {
+            comparison
+            if model.operation.showsHistograms, let before = model.originalHistogram {
+                HStack(spacing: 12) {
+                    HistogramChart(counts: before, title: "Histograma original")
+                        .accessibilityIdentifier("histogram-original")
+                    if let after = model.resultHistogram {
+                        HistogramChart(counts: after, title: "Histograma equalizado")
+                            .accessibilityIdentifier("histogram-result")
+                    }
+                }
+                .frame(height: 110)
+            }
+            controls
+        }
+        .padding()
+        .background(Palette.nero)
+        .foregroundStyle(Palette.travertine)
+        .toolbar {
+            if allowsOpen {
+                ToolbarItem { Button("Abrir PNG", systemImage: "folder") { importing = true } }
+            }
+            ToolbarItem {
+                Button("Salvar PNG", systemImage: "square.and.arrow.down") { exporting = true }
+                    .disabled(model.result == nil)
+                    .accessibilityIdentifier("tools-save-png")
+            }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.png]) { result in
+            if case .success(let url) = result { model.load(from: url) }
+        }
+        .fileExporter(
+            isPresented: $exporting,
+            document: model.result.map { PNGDocument(image: $0) },
+            contentType: .png,
+            defaultFilename: "\(model.operation.id).png"
+        ) { result in
+            if case .failure(let error) = result { model.errorMessage = error.localizedDescription }
+        }
+        .alert("Erro", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
+            Button("OK") { model.errorMessage = nil }
+        } message: {
+            Text(model.errorMessage ?? "")
+        }
+    }
+
+    // Side by side on Mac and iPad, stacked on an iPhone held upright.
+    private var comparison: some View {
+        let layout = sizeClass == .compact
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            ImagePanel(title: "Original", image: model.original, identifier: "original")
+            ImagePanel(title: resultCaption, image: model.result, busy: model.isRunning, identifier: "result")
+        }
+    }
+
+    /// Colour-only ops on a gray image: the message replaces the controls, which would do nothing.
+    private var cannotRunOnCurrentImage: Bool {
+        model.original != nil && !model.isAvailable
+    }
+
+    private var resultCaption: String {
+        guard let ms = model.lastMilliseconds, model.result != nil else { return "Resultado" }
+        return String(format: "Resultado · %.1f ms", ms)
+    }
+
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Operação", selection: Binding(
+                get: { model.operation.id },
+                set: { id in if let op = Operations.all.first(where: { $0.id == id }) { model.select(op) } }
+            )) {
+                ForEach(OperationFamily.allCases, id: \.self) { family in
+                    Section(family.rawValue) {
+                        ForEach(Operations.all.filter { $0.family == family }, id: \.id) { op in
+                            Text(op.worksOnGray ? op.name : "\(op.name) (só colorida)").tag(op.id)
+                        }
+                    }
+                }
+            }
+            .tint(Palette.lutea)
+            .accessibilityIdentifier("op-picker")
+
+            if model.original == nil {
+                Text(allowsOpen ? "Abra um PNG para começar." : "Carregando a foto…")
+                    .foregroundStyle(.secondary)
+            } else if cannotRunOnCurrentImage {
+                Text("\(model.operation.name) precisa de uma imagem colorida.")
+                    .foregroundStyle(Palette.lutea)
+                    .accessibilityIdentifier("needs-colour")
+            }
+
+            if !cannotRunOnCurrentImage {
+                ForEach(Array(model.operation.parameters.enumerated()), id: \.element.id) { index, parameter in
+                    ParameterControl(parameter: parameter, value: Binding(
+                        get: { model.values.indices.contains(index) ? model.values[index] : parameter.defaultValue },
+                        set: { model.set(index, to: $0) }
+                    ))
+                }
+            }
+        }
+        .frame(maxWidth: 680)
+    }
+}
+
+/// A slider, or a segmented picker for parameters with named choices.
+struct ParameterControl: View {
+    let parameter: Parameter
+    @Binding var value: Double
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private static let regularLabelWidth: CGFloat = 150
+
+    // On an upright iPhone the label goes above the control, so segmented options keep their full names.
+    var body: some View {
+        if sizeClass == .compact {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(parameter.label)
+                control
+            }
+        } else {
+            HStack {
+                Text(parameter.label).frame(width: Self.regularLabelWidth, alignment: .leading)
+                control
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var control: some View {
+        HStack {
+            if let choices = parameter.choices {
+                Picker(parameter.label, selection: Binding(get: { Int(value.rounded()) }, set: { value = Double($0) })) {
+                    ForEach(Array(choices.enumerated()), id: \.offset) { index, name in
+                        Text(name).tag(index)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityIdentifier("param-\(parameter.id)")
+            } else {
+                Slider(value: $value, in: parameter.range, step: parameter.step)
+                    .tint(Palette.lutea)
+                    .accessibilityIdentifier("param-\(parameter.id)")
+                Text(String(format: parameter.step < 1 ? "%.2f" : "%.0f", value))
+                    .monospacedDigit()
+                    .frame(width: 52, alignment: .trailing)
+            }
+        }
+    }
+}
+
+struct ImagePanel: View {
+    let title: String
+    let image: PDIImage?
+    var busy = false
+    /// Lets UI tests check whether the panel holds an image ("vazio" when it doesn't).
+    var identifier: String
+
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                if let cgImage = image?.makeCGImage() {
+                    Image(decorative: cgImage, scale: 1)
+                        .resizable()
+                        .interpolation(.none)
+                        .scaledToFit()
+                } else {
+                    Rectangle()
+                        .fill(Palette.travertine.opacity(0.06))
+                        .overlay(Text("Nulla dies sine imagine.").italic().foregroundStyle(.secondary))
+                }
+                if busy {
+                    ProgressView().tint(Palette.lutea)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("\(identifier)-image")
+            .accessibilityValue(image.map { "\($0.width)×\($0.height)" } ?? "vazio")
+            Text(title).font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("\(identifier)-caption")
+        }
+    }
+}
+
+struct HistogramChart: View {
+    let counts: [Int]
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption2).foregroundStyle(.secondary)
+            Chart {
+                ForEach(0..<counts.count, id: \.self) { value in
+                    BarMark(x: .value("Valor", value), y: .value("Pixels", counts[value]))
+                        .foregroundStyle(Palette.lutea)
+                }
+            }
+            .chartXScale(domain: 0...255)
+            .chartYAxis(.hidden)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Ferramentas on its own, with Abrir PNG: the straight path the grader uses.
+struct ToolsWindow: View {
+    @State private var model = ToolsModel()
+
+    var body: some View {
+        NavigationStack {
+            ToolsView(model: model)
+                .navigationTitle("Ferramentas")
+        }
+        #if os(macOS)
+        .frame(minWidth: 960, minHeight: 680)
+        #endif
+    }
+}

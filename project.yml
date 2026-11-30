@@ -1,0 +1,56 @@
+# Generates Velarium.xcodeproj with XcodeGen:  brew install xcodegen && xcodegen
+name: Velarium
+options:
+  bundleIdPrefix: com.velarium
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+packages:
+  VelariumCore:
+    path: Packages/VelariumCore
+targets:
+  Velarium:
+    type: application
+    platform: auto
+    supportedDestinations: [macOS, iOS]
+    sources: [App]
+    dependencies:
+      - package: VelariumCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.velarium.app
+        PRODUCT_NAME: Velarium
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        ENABLE_RESOURCE_ACCESS_CAMERA: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Velarium
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.photography
+        INFOPLIST_KEY_NSCameraUsageDescription: "O Velarium usa a câmera para fotografar com um filme aplicado."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    scheme:
+      testTargets:
+        - VelariumUITests
+  # iPhone only: on the Mac, XCUITest takes over the real desktop, and the app opened no window under it.
+  VelariumUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Velarium
+      - package: VelariumCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.velarium.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        TEST_TARGET_NAME: Velarium
