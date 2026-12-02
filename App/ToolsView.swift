@@ -90,22 +90,21 @@ struct ToolsView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Operação", selection: Binding(
-                get: { model.operation.id },
-                set: { id in if let op = Operations.all.first(where: { $0.id == id }) { model.select(op) } }
-            )) {
+            // A Menu, not a Picker: the macOS Picker drops the second Text, a Menu button shows it
+            // as a subtitle, so the list tells the ops apart at a glance.
+            Menu {
                 ForEach(OperationFamily.allCases, id: \.self) { family in
                     Section(family.rawValue) {
                         ForEach(Operations.all.filter { $0.family == family }, id: \.id) { op in
-                            // Menus show the second Text as a subtitle under the name.
-                            VStack(alignment: .leading) {
+                            Button { model.select(op) } label: {
                                 Text(!op.worksOnGray ? "\(op.name) (só colorida)" : !op.worksOnColour ? "\(op.name) (só cinza)" : op.name)
                                 Text("\(op.summary) (\(op.formula))")
                             }
-                            .tag(op.id)
                         }
                     }
                 }
+            } label: {
+                Text(model.operation.name)
             }
             .tint(Palette.lutea)
             .accessibilityIdentifier("op-picker")
