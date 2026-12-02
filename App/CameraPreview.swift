@@ -139,10 +139,23 @@ final class CameraModel {
         didSet { renderer?.look = stock.look }
     }
     var showsGrid = false {
-        didSet { renderer?.showsGrid = showsGrid }
+        didSet { updateRendererGrid() }
     }
+    /// 0 is the film page; 1 and 2 are the course operations in `CameraEffect.pages`.
+    var page = 0 {
+        didSet { updateRendererGrid() }
+    }
+    /// A course operation chosen from pages 1 and 2. It replaces the film in the viewfinder and in the shot.
+    var effect: CameraEffect?
+    /// Newest processed frame per effect id (plus `normalID` for the untouched frame).
+    private(set) var effectFrames: [String: CGImage] = [:]
+    nonisolated static let normalID = "normal"
+    static let pageCount = CameraEffect.pages.count + 1
     var flash = false
     var cameraDenied = false
+
+    /// Name shown in the bar: the effect when one is on, otherwise the film.
+    var title: String { effect?.name ?? stock.name }
 
     init() {
         let gpu = GPU.shared
@@ -151,15 +164,58 @@ final class CameraModel {
         renderer = gpu.map { FilmPreviewRenderer(gpu: $0, camera: camera) }
     }
 
+    private func updateRendererGrid() {
+        // The effect pages cover the whole preview, so only the film page needs the Metal grid.
+        renderer?.showsGrid = showsGrid && page == 0
+    }
+
     func start() async {
         // UI tests run without a camera and must not hit the permission prompt.
         guard !UITestSupport.isActive else { return }
         cameraDenied = !(await camera.start())
+        guard !cameraDenied else { return }
+        await runEffects()
+    }
+
+    /// Keeps `effectFrames` fresh for whatever is on screen: a whole effect page, or the chosen effect.
+    /// The ops are the CPU/GPU round-trip versions from Ferramentas, so frames are small.
+    // ponytail: polls the newest camera frame in a loop; drive it from the camera callback if it ever lags.
+    private func runEffects() async {
+        var seed = 0
+        while !Task.isCancelled {
+            let onPage = showsGrid && page > 0
+            let wanted: [CameraEffect?] = onPage ? CameraEffect.pages[page - 1] : showsGrid ? [] : effect.map { [Optional($0)] } ?? []
+            guard !wanted.isEmpty, let gpu = GPU.shared else {
+                try? await Task.sleep(for: .milliseconds(100))
+                continue
+            }
+            seed += 1
+            let camera = camera, maxSide = onPage ? 320 : 720, frameSeed = seed
+            let frames: [String: CGImage] = await Task.detached(priority: .userInitiated) {
+                guard let frame = camera.captureImage(maxSide: maxSide) else { return [:] }
+                var out: [String: CGImage] = [:]
+                for effect in wanted {
+                    let image = effect == nil ? frame : try? effect!.apply(to: frame, gpu: gpu, seed: frameSeed)
+                    out[effect?.id ?? CameraModel.normalID] = image?.makeCGImage()
+                }
+                return out
+            }.value
+            effectFrames.merge(frames) { $1 }
+            try? await Task.sleep(for: .milliseconds(15))
+        }
     }
 
     func shoot() {
         guard let image = camera.captureImage() else { return }
-        Volumen.shared.add(image, stock: stock)
+        if let effect, let gpu = GPU.shared {
+            // The effect is baked into the saved PNG; the shot then has no film on top.
+            Task {
+                let result = await Task.detached { try? effect.apply(to: image, gpu: gpu, seed: Int.random(in: 0..<100)) }.value
+                if let result { Volumen.shared.add(result, stock: .none) }
+            }
+        } else {
+            Volumen.shared.add(image, stock: stock)
+        }
         flash = true
         Task {
             try? await Task.sleep(for: .milliseconds(120))
@@ -169,10 +225,23 @@ final class CameraModel {
 
     func choose(_ stock: FilmStock) {
         self.stock = stock
+        effect = nil
         showsGrid = false
     }
 
+    /// `nil` is the centre cell, "Normal": no effect and no film.
+    func choose(_ effect: CameraEffect?) {
+        if effect == nil { stock = .none }
+        self.effect = effect
+        showsGrid = false
+    }
+
+    func turnPage(_ offset: Int) {
+        page = (page + offset + Self.pageCount) % Self.pageCount
+    }
+
     func step(_ offset: Int) {
+        effect = nil
         let all = FilmStock.all
         guard let index = all.firstIndex(of: stock) else { return }
         stock = all[(index + offset + all.count) % all.count]
@@ -192,7 +261,7 @@ struct FilmGridOverlay: View {
                         Button { model.choose(stock) } label: {
                             Text(stock.name.uppercased())
                                 .font(.system(size: 11, weight: .semibold).width(.expanded))
-                                .foregroundStyle(stock == model.stock ? Palette.lutea : .white)
+                                .foregroundStyle(stock == model.stock && model.effect == nil ? Palette.lutea : .white)
                                 .shadow(radius: 2)
                                 .padding(.bottom, 8)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)

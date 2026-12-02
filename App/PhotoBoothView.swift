@@ -42,9 +42,7 @@ struct PhotoBoothView: View {
             if let renderer = model.renderer {
                 CameraPreview(renderer: renderer)
             }
-            if model.showsGrid {
-                FilmGridOverlay(model: model)
-            }
+            CameraOverlay(model: model)
             if model.cameraDenied {
                 Text("Permita o acesso à câmera em Ajustes do Sistema › Privacidade › Câmera.\nVocê ainda pode importar PNGs.")
                     .multilineTextAlignment(.center)
@@ -65,7 +63,18 @@ struct PhotoBoothView: View {
                 Button("Importar PNG", systemImage: "square.and.arrow.down") { importing = true }
                 Button("Ferramentas", systemImage: "slider.horizontal.3") { openWindow(id: "ferramentas") }
                 Spacer()
-                Text(model.stock.name.uppercased())
+                if model.showsGrid {
+                    Button("Página anterior", systemImage: "chevron.left") { model.turnPage(-1) }
+                        .labelStyle(.iconOnly)
+                        .keyboardShortcut(.leftArrow, modifiers: [])
+                    Text("\(model.page + 1)/\(CameraModel.pageCount)")
+                        .monospacedDigit()
+                        .accessibilityIdentifier("effects-page")
+                    Button("Próxima página", systemImage: "chevron.right") { model.turnPage(1) }
+                        .labelStyle(.iconOnly)
+                        .keyboardShortcut(.rightArrow, modifiers: [])
+                }
+                Text(model.title.uppercased())
                     .font(.cameraLabel)
                     .foregroundStyle(Palette.lutea)
                 Button(model.showsGrid ? "Fechar efeitos" : "Efeitos") { model.showsGrid.toggle() }

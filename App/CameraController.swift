@@ -112,21 +112,24 @@ final class CameraController: NSObject, @unchecked Sendable, AVCaptureVideoDataO
     }
 
     /// The newest frame as an untouched RGB image (the original that goes to Volumen).
-    func captureImage() -> PDIImage? {
+    /// `maxSide` keeps every k-th pixel so the longer side is at most that (live effects).
+    func captureImage(maxSide: Int? = nil) -> PDIImage? {
         guard let buffer = latestBuffer() else { return nil }
         CVPixelBufferLockBaseAddress(buffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
         guard let base = CVPixelBufferGetBaseAddress(buffer) else { return nil }
-        let width = CVPixelBufferGetWidth(buffer)
-        let height = CVPixelBufferGetHeight(buffer)
+        let fullWidth = CVPixelBufferGetWidth(buffer)
+        let fullHeight = CVPixelBufferGetHeight(buffer)
+        let k = maxSide.map { max(1, (max(fullWidth, fullHeight) + $0 - 1) / $0) } ?? 1
+        let width = fullWidth / k, height = fullHeight / k
         let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
         let source = base.assumingMemoryBound(to: UInt8.self)
         let mirror = isMirrored
         var pixels = [UInt8](repeating: 255, count: width * height * 4)
         for y in 0..<height {
-            let row = source + y * rowBytes
+            let row = source + y * k * rowBytes
             for x in 0..<width {
-                let sx = mirror ? width - 1 - x : x
+                let sx = (mirror ? width - 1 - x : x) * k
                 let s = sx * 4
                 let d = (y * width + x) * 4
                 pixels[d] = row[s + 2]       // BGRA -> RGB

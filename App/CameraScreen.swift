@@ -33,7 +33,7 @@ struct CameraScreen: View {
             .accessibilityIdentifier("tools-button")
             Spacer()
             Button { model.showsGrid.toggle() } label: {
-                Text(model.stock.name.uppercased())
+                Text(model.title.uppercased())
                     .font(.cameraLabel)
                     .foregroundStyle(Palette.lutea)
             }
@@ -55,8 +55,17 @@ struct CameraScreen: View {
             if let renderer = model.renderer {
                 CameraPreview(renderer: renderer)
             }
+            CameraOverlay(model: model)
             if model.showsGrid {
-                FilmGridOverlay(model: model)
+                // Page dots: swipe left or right to see the course operations.
+                HStack(spacing: 6) {
+                    ForEach(0..<CameraModel.pageCount, id: \.self) { index in
+                        Circle().fill(index == model.page ? Palette.lutea : .white.opacity(0.5)).frame(width: 6, height: 6)
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(.top, 6)
+                .allowsHitTesting(false)
             }
             if model.cameraDenied {
                 Text("Permita o acesso à câmera em Ajustes para fotografar.\nVocê ainda pode importar PNGs no Volumen.")
@@ -75,9 +84,9 @@ struct CameraScreen: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("viewfinder")
         .gesture(DragGesture(minimumDistance: 30).onEnded { value in
-            guard !model.showsGrid else { return }
-            if value.translation.width < -30 { model.step(1) }
-            if value.translation.width > 30 { model.step(-1) }
+            let offset = value.translation.width < -30 ? 1 : value.translation.width > 30 ? -1 : 0
+            guard offset != 0 else { return }
+            if model.showsGrid { model.turnPage(offset) } else { model.step(offset) }
         })
     }
 
@@ -90,7 +99,7 @@ struct CameraScreen: View {
                         Button { model.choose(stock) } label: {
                             Text(stock.name.uppercased())
                                 .font(.cameraLabel)
-                                .foregroundStyle(stock == model.stock ? Palette.lutea : .white)
+                                .foregroundStyle(stock == model.stock && model.effect == nil ? Palette.lutea : .white)
                         }
                         .id(stock.id)
                         .accessibilityIdentifier("strip-\(stock.id)")
