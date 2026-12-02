@@ -32,12 +32,12 @@ Accelerate (vDSP) for the FFT filters, ImageIO for PNG.
 | Tom | Transformação de potência (gama) | γ, c |
 | Tom | Equalização de histograma | (mostra histogramas antes e depois) |
 | Tom | Fatiamento de intensidade | A, B, fora da faixa preto/manter |
-| Cor | Separar canais RGB | canal (só imagens coloridas) |
-| Cor | Separar canais HSV | canal (só imagens coloridas) |
+| Cor | Separar canais RGB | canal no resultado (mostra os três canais; só imagens coloridas) |
+| Cor | Separar canais HSV | canal no resultado (mostra os três canais; só imagens coloridas) |
 | Suavização e realce | Filtro gaussiano | σ, janela |
 | Suavização e realce | Mediana, mínimo, máximo | janela |
 | Suavização e realce | Máscara de nitidez | k, σ, janela |
-| Suavização e realce | Laplaciano | mostrar laplaciano/realce, c, janela |
+| Suavização e realce | Laplaciano | c, janela (mostra o realce e o laplaciano ajustado) |
 | Suavização e realce | Sobel | mostrar magnitude/Gx/Gy, janela |
 | Frequência | Gaussiano na frequência | passa-baixa/alta, D0 |
 | Frequência | Butterworth | passa-baixa/alta, D0, ordem n |

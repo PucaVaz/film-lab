@@ -73,6 +73,12 @@ final class VelariumUITests: XCTestCase {
                 XCTAssertTrue(app.descendants(matching: .any)["histogram-original"].waitForExistence(timeout: Self.timeout))
                 XCTAssertTrue(app.descendants(matching: .any)["histogram-result"].waitForExistence(timeout: Self.timeout))
             }
+            // Splits show all three channels; the Laplacian shows its scaled Laplacian next to the result.
+            let extraCount = ["rgb": 3, "hsv": 3, "laplacian": 1][operation.id] ?? 0
+            for i in 0..<extraCount {
+                XCTAssertTrue(app.descendants(matching: .any)["extra-\(i)-image"].waitForExistence(timeout: Self.timeout),
+                              "\(operation.name) devia mostrar a imagem extra \(i)")
+            }
             screenshot(String(format: "1%02d cor %@", index, operation.name))
         }
     }

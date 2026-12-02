@@ -99,13 +99,13 @@ public struct UnsharpMask: ImageOperation {
 
 /// Laplaciano: ∇²f ≈ (sum of the n×n window without the centre) − (n² − 1) · f(centre).
 /// For n = 3 this is the 8-neighbour kernel with −8 in the middle. Larger windows are rescaled to the
-/// same strength. "Laplaciano" shows ∇²f around mid gray (zero = gray); "Realce" shows g = f − c · ∇²f.
+/// same strength. The result is the sharpened image g = f − c · ∇²f; the extra image is the
+/// Laplacian scaled for display, 0.5 + 0.5 · c · ∇²f (zero = mid gray).
 public struct Laplacian: ImageOperation {
     public let id = "laplacian"
     public let name = "Laplaciano"
     public let family = OperationFamily.spatial
     public let parameters = [
-        Parameter(id: "show", label: "Mostrar", choices: ["Laplaciano", "Realce"]),
         Parameter(id: "c", label: "Ganho c", range: 0.1...5, defaultValue: 1, step: 0.1),
         Parameter.window(max: 15),
     ]
@@ -118,10 +118,19 @@ public struct Laplacian: ImageOperation {
         var mode: Int32
     }
 
-    public func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage {
+    /// Mode 0 is the scaled Laplacian, mode 1 the sharpened image (see `laplacian` in Spatial.metal).
+    private func run(_ image: PDIImage, values: [Double], mode: Int32, gpu: GPU) throws -> PDIImage {
         try gpu.run(kernel: "laplacian", on: image, params: Params(
-            radius: radius(fromWindow: values[2]), gain: Float(values[1]), mode: Int32(values[0].rounded())
+            radius: radius(fromWindow: values[1]), gain: Float(values[0]), mode: mode
         ))
+    }
+
+    public func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage {
+        try run(image, values: values, mode: 1, gpu: gpu)
+    }
+
+    public func extraImages(for image: PDIImage, values: [Double], gpu: GPU) throws -> [ExtraImage] {
+        [ExtraImage(title: "Laplaciano ajustado", image: try run(image, values: values, mode: 0, gpu: gpu))]
     }
 }
 
