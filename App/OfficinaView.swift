@@ -48,13 +48,13 @@ struct OfficinaView: View {
                 }
                 ToolbarItemGroup(placement: .navigation) {
                     Button("Imagem anterior", systemImage: "chevron.left") { step(-1) }
-                        .keyboardShortcut(.leftArrow, modifiers: .command)
+                        .keyboardShortcut(.leftArrow, modifiers: [])
                         .accessibilityIdentifier("officina-previous")
                     if let index = Volumen.shared.shots.firstIndex(where: { $0.id == shot.id }) {
                         Text("\(index + 1)/\(Volumen.shared.shots.count)").monospacedDigit().foregroundStyle(.secondary)
                     }
                     Button("Próxima imagem", systemImage: "chevron.right") { step(1) }
-                        .keyboardShortcut(.rightArrow, modifiers: .command)
+                        .keyboardShortcut(.rightArrow, modifiers: [])
                         .accessibilityIdentifier("officina-next")
                 }
                 ToolbarItem(placement: .destructiveAction) {

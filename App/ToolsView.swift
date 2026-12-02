@@ -256,14 +256,14 @@ struct ToolsWindow: View {
                 .toolbar {
                     ToolbarItemGroup(placement: .navigation) {
                         Button("Imagem anterior", systemImage: "chevron.left") { model.step(-1) }
-                            .keyboardShortcut(.leftArrow, modifiers: .command)
+                            .keyboardShortcut(.leftArrow, modifiers: [])
                             .accessibilityIdentifier("tools-previous")
                         if let position {
                             Text(position).monospacedDigit().foregroundStyle(.secondary)
                                 .accessibilityIdentifier("tools-position")
                         }
                         Button("Próxima imagem", systemImage: "chevron.right") { model.step(1) }
-                            .keyboardShortcut(.rightArrow, modifiers: .command)
+                            .keyboardShortcut(.rightArrow, modifiers: [])
                             .accessibilityIdentifier("tools-next")
                     }
                     ToolbarItem {
