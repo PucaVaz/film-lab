@@ -223,5 +223,7 @@ struct ShotThumbnail: View {
                 }
             }
             .clipped()
+            // clipped() only clips drawing; without this a wide photo's hidden edges catch taps meant for its neighbours.
+            .contentShape(Rectangle())
     }
 }
