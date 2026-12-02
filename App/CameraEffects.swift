@@ -7,8 +7,11 @@ struct CameraEffect: Identifiable, Sendable {
     let name: String
     let operation: any ImageOperation
     var values: [String: Double] = [:]
+    /// Short math reminder under the name. Defaults to the op's own formula from Ferramentas.
+    var hint: String?
 
     var id: String { name }
+    var subtitle: String { hint ?? operation.formula }
 
     /// Gray-only ops (equalisation) get the frame's luminance first. "seed" changes every frame,
     /// so the noise effects move like real grain.
@@ -26,11 +29,11 @@ struct CameraEffect: Identifiable, Sendable {
             CameraEffect(name: "Limiar", operation: Threshold()),
             CameraEffect(name: "Log", operation: LogTransform()),
             CameraEffect(name: "Gama 0,5", operation: Gamma(), values: ["gamma": 0.5]),
-            CameraEffect(name: "Equalização", operation: HistogramEqualization()),
+            CameraEffect(name: "Equalização", operation: HistogramEqualization(), hint: "s = 255 · CDF(r)"),
             nil,
             CameraEffect(name: "Fatiamento", operation: IntensitySlicing()),
-            CameraEffect(name: "Canal R", operation: RGBSplit()),
-            CameraEffect(name: "Matiz H", operation: HSVSplit()),
+            CameraEffect(name: "Canal R", operation: RGBSplit(), hint: "s = R"),
+            CameraEffect(name: "Matiz H", operation: HSVSplit(), hint: "H = ângulo de (R,G,B) · 255/360"),
             CameraEffect(name: "Ruído gaussiano", operation: GaussianNoise()),
         ],
         [
@@ -40,8 +43,10 @@ struct CameraEffect: Identifiable, Sendable {
             CameraEffect(name: "Laplaciano", operation: Laplacian()),
             nil,
             CameraEffect(name: "Sobel", operation: Sobel()),
-            CameraEffect(name: "Passa-alta", operation: FrequencyFilter(shape: .gaussian), values: ["type": 1, "d0": 10]),
-            CameraEffect(name: "Butterworth", operation: FrequencyFilter(shape: .butterworth), values: ["d0": 20]),
+            CameraEffect(name: "Passa-alta", operation: FrequencyFilter(shape: .gaussian), values: ["type": 1, "d0": 10],
+                         hint: "H = 1 − exp(−D² / 2D0²)"),
+            CameraEffect(name: "Butterworth", operation: FrequencyFilter(shape: .butterworth), values: ["d0": 20],
+                         hint: "H = 1 / (1 + (D/D0)^2n)"),
             CameraEffect(name: "Sal e pimenta", operation: SaltAndPepperNoise()),
         ],
     ]
@@ -107,11 +112,22 @@ struct EffectGridOverlay: View {
                 }
                 .clipped()
                 .overlay(alignment: .bottom) {
-                    Text((effect?.name ?? "Normal").uppercased())
-                        .font(.system(size: 11, weight: .semibold).width(.expanded))
-                        .foregroundStyle(selected ? Palette.lutea : .white)
-                        .shadow(radius: 2)
-                        .padding(.bottom, 8)
+                    VStack(spacing: 2) {
+                        Text((effect?.name ?? "Normal").uppercased())
+                            .font(.system(size: 11, weight: .semibold).width(.expanded))
+                            .foregroundStyle(selected ? Palette.lutea : .white)
+                        if let effect {
+                            Text(effect.subtitle)
+                                .font(.system(size: 9).monospaced())
+                                .foregroundStyle(.white.opacity(0.8))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .accessibilityIdentifier("effect-hint")
+                        }
+                    }
+                    .shadow(color: .black, radius: 2)
+                    .padding(.horizontal, 4)
+                    .padding(.bottom, 8)
                 }
                 .contentShape(Rectangle())
                 .border(Color.black, width: 1)
