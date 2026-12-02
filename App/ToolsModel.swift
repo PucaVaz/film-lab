@@ -9,6 +9,8 @@ final class ToolsModel {
     private(set) var result: PDIImage?
     private(set) var originalHistogram: [Int]?
     private(set) var resultHistogram: [Int]?
+    /// Captioned images shown under the result (channel splits, the Laplacian). Empty for most ops.
+    private(set) var extras: [ExtraImage] = []
     private(set) var operation: any ImageOperation = Operations.all[0]
     var values: [Double] = Operations.all[0].defaultValues
     private(set) var lastMilliseconds: Double?
@@ -24,6 +26,7 @@ final class ToolsModel {
     func setOriginal(_ image: PDIImage?) {
         original = image
         result = nil
+        extras = []
         originalHistogram = image.map(Histogram.counts(of:))
         resultHistogram = nil
         run()
@@ -42,6 +45,7 @@ final class ToolsModel {
     func select(_ op: any ImageOperation) {
         operation = op
         values = op.defaultValues
+        extras = []
         run()
     }
 
@@ -63,6 +67,7 @@ final class ToolsModel {
         guard let original, isAvailable, let gpu = GPU.shared else {
             result = nil
             resultHistogram = nil
+            extras = []
             return
         }
         let op = operation
@@ -72,18 +77,23 @@ final class ToolsModel {
             try? await Task.sleep(for: .milliseconds(30))
             guard !Task.isCancelled else { return }
             let start = ContinuousClock.now
-            let output: Result<PDIImage, Error> = await Task.detached(priority: .userInitiated) {
-                Result { try op.apply(to: original, values: values, gpu: gpu) }
+            let output: Result<(PDIImage, [ExtraImage]), Error> = await Task.detached(priority: .userInitiated) {
+                Result {
+                    (try op.apply(to: original, values: values, gpu: gpu),
+                     try op.extraImages(for: original, values: values, gpu: gpu))
+                }
             }.value
             let elapsed = start.duration(to: .now).components
             guard !Task.isCancelled else { return }
             isRunning = false
             switch output {
-            case .success(let image):
+            case .success(let (image, extraImages)):
                 result = image
+                extras = extraImages
                 resultHistogram = op.showsHistograms ? Histogram.counts(of: image) : nil
                 lastMilliseconds = Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15
             case .failure(let error):
+                extras = []
                 errorMessage = error.localizedDescription
             }
         }

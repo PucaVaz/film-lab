@@ -132,6 +132,52 @@ import Testing
         #expect(out.pixels == [20])
     }
 
+    @Test func rgbSplitExtrasAreTheThreeChannels() throws {
+        let img = PDIImage(width: 1, height: 1, kind: .rgb, pixels: [10, 20, 30, 255])
+        let extras = try RGBSplit().extraImages(for: img, values: [0], gpu: gpu)
+        #expect(extras.map(\.title) == ["R", "G", "B"])
+        #expect(extras.allSatisfy { $0.image.kind == .gray })
+        #expect(extras.map(\.image.pixels) == [[10], [20], [30]])
+    }
+
+    @Test func hsvSplitExtrasAreTheThreeChannels() throws {
+        // Pure red: H = 0°, S = 1, V = 1.
+        let img = PDIImage(width: 1, height: 1, kind: .rgb, pixels: [255, 0, 0, 255])
+        let extras = try HSVSplit().extraImages(for: img, values: [0], gpu: gpu)
+        #expect(extras.map(\.title) == ["H (matiz)", "S (saturação)", "V (valor)"])
+        #expect(extras.map(\.image.pixels) == [[0], [255], [255]])
+    }
+
+    @Test func laplacianResultIsSharpenedAndExtraIsScaledLaplacian() throws {
+        // Flat image: ∇²f = 0, so the sharpened image equals f and the scaled Laplacian is mid gray.
+        let img = gray([UInt8](repeating: 90, count: 25), width: 5)
+        let op = Laplacian()
+        let out = try op.apply(to: img, values: op.defaultValues, gpu: gpu)
+        #expect(out.pixels == img.pixels)
+        let extras = try op.extraImages(for: img, values: op.defaultValues, gpu: gpu)
+        #expect(extras.map(\.title) == ["Laplaciano ajustado"])
+        #expect(extras[0].image.pixels.allSatisfy { abs(Int($0) - 128) <= 1 })
+    }
+
+    @Test func laplacianOfSingleBrightPixel() throws {
+        // 3×3 black with 51 (0.2) in the centre, window 3, c = 1. Edges repeat the nearest pixel.
+        // Centre: ∇²f = 0.2 − 9 · 0.2 = −1.6, so realce = 0.2 + 1.6 → 255 and the scaled Laplacian
+        // 0.5 + 0.5 · (−1.6) → 0. Corner: its window sees the centre once, ∇²f = 0.2, so realce
+        // 0 − 0.2 → 0 and scaled 0.5 + 0.1 = 0.6 → 153.
+        let img = gray([0, 0, 0, 0, 51, 0, 0, 0, 0], width: 3)
+        let op = Laplacian()
+        let out = try op.apply(to: img, values: [1, 3], gpu: gpu)
+        #expect(out.pixels[4] == 255 && out.pixels[0] == 0)
+        let lap = try op.extraImages(for: img, values: [1, 3], gpu: gpu)[0].image
+        #expect(lap.pixels[4] == 0)
+        #expect(abs(Int(lap.pixels[0]) - 153) <= 1)
+    }
+
+    @Test func mostOpsHaveNoExtras() throws {
+        let img = gray([1, 2, 3, 4], width: 2)
+        #expect(try Threshold().extraImages(for: img, values: [128], gpu: gpu).isEmpty)
+    }
+
     @Test func lowPassKeepsFlatImage() throws {
         let img = gray([UInt8](repeating: 90, count: 12 * 10), width: 12)
         let out = try FrequencyFilter(shape: .butterworth).apply(to: img, values: [0, 20, 2], gpu: gpu)

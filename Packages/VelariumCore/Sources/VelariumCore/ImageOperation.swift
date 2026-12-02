@@ -57,12 +57,28 @@ public protocol ImageOperation: Sendable {
 
     /// `values` holds one number per entry in `parameters`, in the same order.
     func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage
+
+    /// Images shown under the result, each with a caption: the three channels of an RGB or HSV split,
+    /// the scaled Laplacian next to the sharpened image. Empty for most ops.
+    func extraImages(for image: PDIImage, values: [Double], gpu: GPU) throws -> [ExtraImage]
+}
+
+/// One captioned image from `extraImages`.
+public struct ExtraImage: Sendable {
+    public let title: String
+    public let image: PDIImage
+
+    public init(title: String, image: PDIImage) {
+        self.title = title
+        self.image = image
+    }
 }
 
 public extension ImageOperation {
     var worksOnGray: Bool { true }
     var showsHistograms: Bool { false }
     var defaultValues: [Double] { parameters.map(\.defaultValue) }
+    func extraImages(for image: PDIImage, values: [Double], gpu: GPU) throws -> [ExtraImage] { [] }
 }
 
 /// Converts a window size n (odd) into the radius the kernels use: n = 2r + 1.

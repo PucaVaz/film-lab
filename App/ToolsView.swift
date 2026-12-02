@@ -15,6 +15,14 @@ struct ToolsView: View {
     var body: some View {
         VStack(spacing: 12) {
             comparison
+            if !model.extras.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(Array(model.extras.enumerated()), id: \.offset) { index, extra in
+                        ImagePanel(title: extra.title, image: extra.image, identifier: "extra-\(index)")
+                    }
+                }
+                .frame(maxHeight: 180)
+            }
             if model.operation.showsHistograms, let before = model.originalHistogram {
                 HStack(spacing: 12) {
                     HistogramChart(counts: before, title: "Histograma original")
