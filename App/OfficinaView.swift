@@ -14,13 +14,27 @@ struct OfficinaView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Aba", selection: $tab) {
-                    Text("Filme").tag(0)
-                    Text("Ferramentas").tag(1)
+                // The arrows live in the view, not the toolbar: macOS sheets don't show .navigation items.
+                HStack {
+                    Button("Imagem anterior", systemImage: "chevron.left") { step(-1) }
+                        .labelStyle(.iconOnly)
+                        .keyboardShortcut(.leftArrow, modifiers: [])
+                        .accessibilityIdentifier("officina-previous")
+                    if let index = Volumen.shared.shots.firstIndex(where: { $0.id == shot.id }) {
+                        Text("\(index + 1)/\(Volumen.shared.shots.count)").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Button("Próxima imagem", systemImage: "chevron.right") { step(1) }
+                        .labelStyle(.iconOnly)
+                        .keyboardShortcut(.rightArrow, modifiers: [])
+                        .accessibilityIdentifier("officina-next")
+                    Picker("Aba", selection: $tab) {
+                        Text("Filme").tag(0)
+                        Text("Ferramentas").tag(1)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .accessibilityIdentifier("officina-tab")
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .accessibilityIdentifier("officina-tab")
                 .padding()
 
                 if let original {
@@ -45,17 +59,6 @@ struct OfficinaView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Fechar") { dismiss() }
                         .accessibilityIdentifier("officina-close")
-                }
-                ToolbarItemGroup(placement: .navigation) {
-                    Button("Imagem anterior", systemImage: "chevron.left") { step(-1) }
-                        .keyboardShortcut(.leftArrow, modifiers: [])
-                        .accessibilityIdentifier("officina-previous")
-                    if let index = Volumen.shared.shots.firstIndex(where: { $0.id == shot.id }) {
-                        Text("\(index + 1)/\(Volumen.shared.shots.count)").monospacedDigit().foregroundStyle(.secondary)
-                    }
-                    Button("Próxima imagem", systemImage: "chevron.right") { step(1) }
-                        .keyboardShortcut(.rightArrow, modifiers: [])
-                        .accessibilityIdentifier("officina-next")
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button("Apagar", systemImage: "trash", role: .destructive) {
