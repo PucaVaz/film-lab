@@ -89,13 +89,25 @@ struct ToolsView: View {
                 ForEach(OperationFamily.allCases, id: \.self) { family in
                     Section(family.rawValue) {
                         ForEach(Operations.all.filter { $0.family == family }, id: \.id) { op in
-                            Text(!op.worksOnGray ? "\(op.name) (só colorida)" : !op.worksOnColour ? "\(op.name) (só cinza)" : op.name).tag(op.id)
+                            // Menus show the second Text as a subtitle under the name.
+                            VStack(alignment: .leading) {
+                                Text(!op.worksOnGray ? "\(op.name) (só colorida)" : !op.worksOnColour ? "\(op.name) (só cinza)" : op.name)
+                                Text("\(op.summary) (\(op.formula))")
+                            }
+                            .tag(op.id)
                         }
                     }
                 }
             }
             .tint(Palette.lutea)
             .accessibilityIdentifier("op-picker")
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.operation.summary)
+                Text(model.operation.formula).font(.body.monospaced()).foregroundStyle(Palette.lutea)
+            }
+            .font(.callout)
+            .accessibilityIdentifier("op-summary")
 
             if model.original == nil {
                 Text(allowsOpen ? "Abra um PNG para começar." : "Carregando a foto…")

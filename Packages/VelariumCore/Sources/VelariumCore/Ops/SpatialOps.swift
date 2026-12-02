@@ -7,6 +7,8 @@ import Foundation
 public struct GaussianBlur: ImageOperation {
     public let id = "gaussian"
     public let name = "Filtro gaussiano"
+    public let summary = "Suaviza com uma média ponderada pela distância."
+    public let formula = "w = exp(−(x² + y²) / 2σ²)"
     public let family = OperationFamily.spatial
     public let parameters = [
         Parameter(id: "sigma", label: "Sigma σ", range: 0.3...10, defaultValue: 1.5, step: 0.1),
@@ -57,6 +59,22 @@ public struct OrderStatisticFilter: ImageOperation {
         }
     }
 
+    public var summary: String {
+        switch kind {
+        case .minimum: "Escurece e remove sal pegando o menor valor da janela."
+        case .maximum: "Clareia e remove pimenta pegando o maior valor da janela."
+        case .median: "Remove ruído sal e pimenta pegando o valor do meio."
+        }
+    }
+
+    public var formula: String {
+        switch kind {
+        case .minimum: "s = min(janela n×n)"
+        case .maximum: "s = max(janela n×n)"
+        case .median: "s = mediana(janela n×n)"
+        }
+    }
+
     struct Params {
         var radius: Int32
         var mode: Int32
@@ -75,6 +93,8 @@ public struct OrderStatisticFilter: ImageOperation {
 public struct UnsharpMask: ImageOperation {
     public let id = "unsharp"
     public let name = "Máscara de nitidez (unsharp)"
+    public let summary = "Realça detalhes somando a diferença para a versão borrada."
+    public let formula = "g = f + k · (f − blur(f))"
     public let family = OperationFamily.spatial
     public let parameters = [
         Parameter(id: "k", label: "Ganho k", range: 0...5, defaultValue: 1, step: 0.1),
@@ -103,6 +123,8 @@ public struct UnsharpMask: ImageOperation {
 public struct Laplacian: ImageOperation {
     public let id = "laplacian"
     public let name = "Laplaciano"
+    public let summary = "Realça bordas com a segunda derivada."
+    public let formula = "g = f − c · ∇²f"
     public let family = OperationFamily.spatial
     public let parameters = [
         Parameter(id: "show", label: "Mostrar", choices: ["Laplaciano", "Realce"]),
@@ -131,6 +153,8 @@ public struct Laplacian: ImageOperation {
 public struct Sobel: ImageOperation {
     public let id = "sobel"
     public let name = "Sobel"
+    public let summary = "Detecta bordas pelo gradiente horizontal e vertical."
+    public let formula = "|G| = √(Gx² + Gy²)"
     public let family = OperationFamily.spatial
     public let parameters = [
         Parameter(id: "show", label: "Mostrar", choices: ["Magnitude", "Gx", "Gy"]),

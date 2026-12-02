@@ -8,6 +8,8 @@ import Foundation
 public struct GaussianNoise: ImageOperation {
     public let id = "gaussian-noise"
     public let name = "Ruído gaussiano"
+    public let summary = "Soma ruído com distribuição normal a cada pixel."
+    public let formula = "s = r + n, n ~ N(μ, σ)"
     public let family = OperationFamily.noise
     public let parameters = [
         Parameter(id: "mean", label: "Média μ", range: -50...50, defaultValue: 0, step: 1),
@@ -35,6 +37,8 @@ public struct GaussianNoise: ImageOperation {
 public struct SaltAndPepperNoise: ImageOperation {
     public let id = "salt-pepper"
     public let name = "Ruído sal e pimenta"
+    public let summary = "Troca pixels aleatórios por branco ou preto."
+    public let formula = "P(255) = Ps, P(0) = Pp"
     public let family = OperationFamily.noise
     public let parameters = [
         Parameter(id: "salt", label: "Sal Ps (%)", range: 0...50, defaultValue: 5, step: 0.5),
@@ -64,6 +68,8 @@ public struct SaltAndPepperNoise: ImageOperation {
 public struct AdaptiveMedian: ImageOperation {
     public let id = "adaptive-median"
     public let name = "Mediana adaptativa"
+    public let summary = "Remove ruído denso aumentando a janela só onde precisa."
+    public let formula = "zxy se zmin < zxy < zmax, senão zmed"
     public let family = OperationFamily.noise
     public let parameters = [
         Parameter(id: "smax", label: "Janela máxima Smax", range: 3...15, defaultValue: 7, step: 2),

@@ -25,6 +25,14 @@ public struct FrequencyFilter: ImageOperation {
 
     public var id: String { shape == .gaussian ? "freq-gaussian" : "butterworth" }
     public var name: String { shape == .gaussian ? "Gaussiano na frequência" : "Butterworth" }
+    public var summary: String {
+        shape == .gaussian
+            ? "Passa-baixa ou passa-alta com curva gaussiana, via FFT."
+            : "Passa-baixa ou passa-alta com corte ajustável pela ordem n, via FFT."
+    }
+    public var formula: String {
+        (shape == .gaussian ? "H = exp(−D² / 2D0²)" : "H = 1 / (1 + (D/D0)^2n)") + "; passa-alta 1 − H"
+    }
 
     public var parameters: [Parameter] {
         var list = [

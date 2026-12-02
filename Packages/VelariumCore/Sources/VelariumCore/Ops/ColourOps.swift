@@ -4,6 +4,8 @@ import Foundation
 public struct RGBSplit: ImageOperation {
     public let id = "rgb"
     public let name = "Separar canais RGB"
+    public let summary = "Mostra cada canal de cor como uma imagem cinza."
+    public let formula = "R, G, B → cinza"
     public let family = OperationFamily.colour
     public let worksOnGray = false
     public let parameters = [
@@ -27,6 +29,8 @@ public struct RGBSplit: ImageOperation {
 public struct HSVSplit: ImageOperation {
     public let id = "hsv"
     public let name = "Separar canais HSV"
+    public let summary = "Converte para matiz, saturação e valor."
+    public let formula = "V = max(R,G,B), S = (V − min) / V"
     public let family = OperationFamily.colour
     public let worksOnGray = false
     public let parameters = [

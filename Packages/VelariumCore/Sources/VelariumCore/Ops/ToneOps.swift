@@ -8,6 +8,8 @@ import Foundation
 public struct Threshold: ImageOperation {
     public let id = "threshold"
     public let name = "Limiarização"
+    public let summary = "Separa a imagem em preto e branco a partir de um limiar."
+    public let formula = "s = 255 se r ≥ T, senão 0"
     public let family = OperationFamily.tone
     public let parameters = [
         Parameter(id: "t", label: "Limiar T", range: 0...255, defaultValue: 128, step: 1),
@@ -35,6 +37,8 @@ public struct Threshold: ImageOperation {
 public struct LogTransform: ImageOperation {
     public let id = "log"
     public let name = "Transformação logarítmica"
+    public let summary = "Clareia os tons escuros e comprime os claros."
+    public let formula = "s = c · log(1 + r)"
     public let family = OperationFamily.tone
     public let parameters = [
         Parameter(id: "c", label: "Constante c", range: 0.1...2, defaultValue: 1, step: 0.05),
@@ -56,6 +60,8 @@ public struct LogTransform: ImageOperation {
 public struct Gamma: ImageOperation {
     public let id = "gamma"
     public let name = "Transformação de potência (gama)"
+    public let summary = "Ajusta o brilho com uma curva de potência."
+    public let formula = "s = c · r^γ"
     public let family = OperationFamily.tone
     public let parameters = [
         Parameter(id: "gamma", label: "Gama γ", range: 0.1...5, defaultValue: 1, step: 0.05),
@@ -81,6 +87,8 @@ public struct Gamma: ImageOperation {
 public struct IntensitySlicing: ImageOperation {
     public let id = "slicing"
     public let name = "Fatiamento de intensidade"
+    public let summary = "Destaca em branco os valores dentro de uma faixa."
+    public let formula = "s = 255 se A ≤ r ≤ B"
     public let family = OperationFamily.tone
     public let parameters = [
         Parameter(id: "a", label: "Início A", range: 0...255, defaultValue: 100, step: 1),
@@ -117,6 +125,8 @@ public struct IntensitySlicing: ImageOperation {
 public struct HistogramEqualization: ImageOperation {
     public let id = "equalize"
     public let name = "Equalização de histograma"
+    public let summary = "Espalha os tons para usar toda a faixa de 0 a 255."
+    public let formula = "s = 255 · (CDF(r) − CDFmin) / (N − CDFmin)"
     public let family = OperationFamily.tone
     public let parameters: [Parameter] = []
     public let showsHistograms = true
