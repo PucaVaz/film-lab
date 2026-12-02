@@ -73,8 +73,17 @@ import Testing
                 let out = try op.apply(to: g, values: op.defaultValues, gpu: gpu)
                 #expect(out.width == 8 && out.height == 8, "\(op.name) gray")
             }
-            let out = try op.apply(to: c, values: op.defaultValues, gpu: gpu)
-            #expect(out.width == 8 && out.height == 8, "\(op.name) colour")
+            if op.worksOnColour {
+                let out = try op.apply(to: c, values: op.defaultValues, gpu: gpu)
+                #expect(out.width == 8 && out.height == 8, "\(op.name) colour")
+            }
+        }
+    }
+
+    @Test func equalizationIsGrayOnly() {
+        #expect(!HistogramEqualization().worksOnColour)
+        #expect(throws: PDIError.self) {
+            try HistogramEqualization().apply(to: gray([1, 2], width: 2).toRGB(), values: [], gpu: gpu)
         }
     }
 

@@ -78,7 +78,7 @@ struct ToolsView: View {
         }
     }
 
-    /// Colour-only ops on a gray image: the message replaces the controls, which would do nothing.
+    /// Colour-only ops on gray, or gray-only ops on colour: the message replaces the controls.
     private var cannotRunOnCurrentImage: Bool {
         model.original != nil && !model.isAvailable
     }
@@ -97,7 +97,7 @@ struct ToolsView: View {
                 ForEach(OperationFamily.allCases, id: \.self) { family in
                     Section(family.rawValue) {
                         ForEach(Operations.all.filter { $0.family == family }, id: \.id) { op in
-                            Text(op.worksOnGray ? op.name : "\(op.name) (só colorida)").tag(op.id)
+                            Text(!op.worksOnGray ? "\(op.name) (só colorida)" : !op.worksOnColour ? "\(op.name) (só cinza)" : op.name).tag(op.id)
                         }
                     }
                 }
@@ -109,7 +109,9 @@ struct ToolsView: View {
                 Text(allowsOpen ? "Abra um PNG para começar." : "Carregando a foto…")
                     .foregroundStyle(.secondary)
             } else if cannotRunOnCurrentImage {
-                Text("\(model.operation.name) precisa de uma imagem colorida.")
+                Text(model.operation.worksOnGray
+                     ? "\(model.operation.name) só vale para imagens em tons de cinza."
+                     : "\(model.operation.name) precisa de uma imagem colorida.")
                     .foregroundStyle(Palette.lutea)
                     .accessibilityIdentifier("needs-colour")
             }

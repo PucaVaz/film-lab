@@ -16,6 +16,7 @@ public enum PDIError: Error, LocalizedError {
     case cannotWrite
     case noMetal
     case missingKernel(String)
+    case needsGray
 
     public var errorDescription: String? {
         switch self {
@@ -23,6 +24,7 @@ public enum PDIError: Error, LocalizedError {
         case .cannotWrite: "Não foi possível salvar o PNG."
         case .noMetal: "Este aparelho não tem GPU com Metal."
         case .missingKernel(let name): "O kernel Metal '\(name)' não foi encontrado."
+        case .needsGray: "Esta operação só vale para imagens em tons de cinza."
         }
     }
 }
