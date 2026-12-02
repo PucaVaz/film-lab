@@ -24,11 +24,15 @@ struct OfficinaView: View {
                 .padding()
 
                 if let original {
-                    if tab == 0 {
-                        FilmTab(shot: $shot, original: original)
-                    } else {
-                        ToolsView(model: tools, allowsOpen: false)
+                    Group {
+                        if tab == 0 {
+                            FilmTab(shot: $shot, original: original)
+                        } else {
+                            ToolsView(model: tools, allowsOpen: false)
+                        }
                     }
+                    // A new photo starts the film tab fresh (its preview is cached per original).
+                    .id(shot.id)
                 } else if let loadError {
                     Text(loadError).foregroundStyle(Palette.lutea).frame(maxHeight: .infinity)
                 } else {
@@ -41,6 +45,17 @@ struct OfficinaView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Fechar") { dismiss() }
                         .accessibilityIdentifier("officina-close")
+                }
+                ToolbarItemGroup(placement: .navigation) {
+                    Button("Imagem anterior", systemImage: "chevron.left") { step(-1) }
+                        .keyboardShortcut(.leftArrow, modifiers: .command)
+                        .accessibilityIdentifier("officina-previous")
+                    if let index = Volumen.shared.shots.firstIndex(where: { $0.id == shot.id }) {
+                        Text("\(index + 1)/\(Volumen.shared.shots.count)").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Button("Próxima imagem", systemImage: "chevron.right") { step(1) }
+                        .keyboardShortcut(.rightArrow, modifiers: .command)
+                        .accessibilityIdentifier("officina-next")
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button("Apagar", systemImage: "trash", role: .destructive) {
@@ -56,7 +71,7 @@ struct OfficinaView: View {
         #else
         .statusBarHidden()
         #endif
-        .task {
+        .task(id: shot.id) {
             do {
                 let image = try Volumen.shared.original(of: shot)
                 original = image
@@ -66,6 +81,17 @@ struct OfficinaView: View {
             }
         }
         .onDisappear { Volumen.shared.update(shot) }
+    }
+
+    /// Saves this photo's film, then moves to the previous (−1) or next (+1) one, wrapping at the ends.
+    private func step(_ offset: Int) {
+        let volumen = Volumen.shared
+        volumen.update(shot)
+        let shots = volumen.shots
+        guard let index = shots.firstIndex(where: { $0.id == shot.id }), shots.count > 1 else { return }
+        loadError = nil
+        original = nil
+        shot = shots[(index + offset + shots.count) % shots.count]
     }
 }
 

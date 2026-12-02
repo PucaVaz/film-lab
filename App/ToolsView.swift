@@ -287,7 +287,7 @@ struct ToolsWindow: View {
     }
 }
 
-/// Every photo and imported PNG in the gallery; picking one loads it into Ferramentas.
+/// Every photo and imported PNG in the gallery; picking one hands it to the caller (Ferramentas or Officina).
 struct GalleryView: View {
     let current: Shot?
     let choose: (Shot) -> Void

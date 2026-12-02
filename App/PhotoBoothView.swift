@@ -9,6 +9,8 @@ struct PhotoBoothView: View {
     @State private var importing = false
     @State private var editing: Shot?
     @State private var importError: String?
+    @State private var showingGallery = false
+    @State private var picked: Shot?
     @Environment(\.openWindow) private var openWindow
     private let volumen = Volumen.shared
 
@@ -31,6 +33,10 @@ struct PhotoBoothView: View {
             }
         }
         .sheet(item: $editing) { shot in OfficinaView(shot: shot) }
+        // Officina opens once the grid has closed; macOS won't swap one sheet for another directly.
+        .sheet(isPresented: $showingGallery, onDismiss: { editing = picked; picked = nil }) {
+            GalleryView(current: nil) { picked = $0 }
+        }
         .alert("Erro", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
             Button("OK") { importError = nil }
         } message: { Text(importError ?? "") }
@@ -62,6 +68,8 @@ struct PhotoBoothView: View {
             HStack(spacing: 14) {
                 Button("Importar PNG", systemImage: "square.and.arrow.down") { importing = true }
                 Button("Ferramentas", systemImage: "slider.horizontal.3") { openWindow(id: "ferramentas") }
+                Button("Galeria", systemImage: "square.grid.2x2") { showingGallery = true }
+                    .accessibilityIdentifier("main-gallery")
                 Spacer()
                 if model.showsGrid {
                     Button("Página anterior", systemImage: "chevron.left") { model.turnPage(-1) }
