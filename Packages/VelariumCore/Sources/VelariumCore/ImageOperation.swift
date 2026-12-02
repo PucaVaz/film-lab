@@ -48,6 +48,10 @@ public enum OperationFamily: String, CaseIterable, Sendable {
 public protocol ImageOperation: Sendable {
     var id: String { get }
     var name: String { get }
+    /// One sentence on what the op does, shown under the name in the picker.
+    var summary: String { get }
+    /// Short hint of the math, shown in parentheses after the summary.
+    var formula: String { get }
     var family: OperationFamily { get }
     var parameters: [Parameter] { get }
     /// False for ops that need colour, like the RGB and HSV splits. The UI disables them on gray images.

@@ -80,6 +80,13 @@ import Testing
         }
     }
 
+    @Test func everyOpExplainsItsMath() {
+        for op in Operations.all {
+            #expect(!op.summary.isEmpty && !op.formula.isEmpty, "\(op.name)")
+        }
+        #expect(Set(Operations.all.map(\.summary)).count == Operations.all.count)
+    }
+
     @Test func equalizationIsGrayOnly() {
         #expect(!HistogramEqualization().worksOnColour)
         #expect(throws: PDIError.self) {

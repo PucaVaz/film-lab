@@ -124,7 +124,8 @@ final class VelariumUITests: XCTestCase {
     }
 
     private func select(_ operation: any ImageOperation) {
-        let label = operation.worksOnGray ? operation.name : "\(operation.name) (só colorida)"
+        let label = !operation.worksOnGray ? "\(operation.name) (só colorida)"
+            : !operation.worksOnColour ? "\(operation.name) (só cinza)" : operation.name
         app.buttons["op-picker"].tap()
         let item = revealMenuItem(label)
         XCTAssertTrue(item.exists, "item \(label) não está no menu")
@@ -135,7 +136,8 @@ final class VelariumUITests: XCTestCase {
     /// The menu opens scrolled to the current op and only loads the rows on screen, so items far
     /// above or below have to be scrolled into view first.
     private func revealMenuItem(_ label: String) -> XCUIElement {
-        let item = app.buttons[label]
+        // The row's label is the name followed by the summary subtitle.
+        let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
         let menu = app.collectionViews.firstMatch
         guard menu.waitForExistence(timeout: Self.timeout) else { return item }
         for _ in 0..<Self.menuScrollAttempts where !item.exists { menu.swipeDown() }
