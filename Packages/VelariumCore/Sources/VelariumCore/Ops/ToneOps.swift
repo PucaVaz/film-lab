@@ -120,28 +120,16 @@ public struct HistogramEqualization: ImageOperation {
     public let family = OperationFamily.tone
     public let parameters: [Parameter] = []
     public let showsHistograms = true
+    public let worksOnColour = false
 
     public init() {}
 
     public func apply(to image: PDIImage, values: [Double], gpu: GPU) throws -> PDIImage {
+        guard image.kind == .gray else { throw PDIError.needsGray }
         let histogram = Histogram.counts(of: image)
         let map = Histogram.equalizationMap(histogram)
-        var out = image.pixels
-        let count = image.width * image.height
-        if image.kind == .gray {
-            for i in 0..<count { out[i] = map[Int(out[i])] }
-        } else {
-            for i in 0..<count {
-                let p = i * 4
-                let v = max(out[p], out[p + 1], out[p + 2])
-                guard v > 0 else { continue }
-                let scale = Double(map[Int(v)]) / Double(v)
-                for c in 0..<3 {
-                    out[p + c] = UInt8(min(255, (Double(out[p + c]) * scale).rounded()))
-                }
-            }
-        }
-        return PDIImage(width: image.width, height: image.height, kind: image.kind, pixels: out)
+        return PDIImage(width: image.width, height: image.height, kind: .gray,
+                        pixels: image.pixels.map { map[Int($0)] })
     }
 }
 
