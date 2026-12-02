@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia das operações de PDI</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d1d1f;--mut:#6b6b70;--line:#e3e1da;--acc:#9a3b1e;--code:#f1efe8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+nav{position:fixed;top:0;left:0;bottom:0;width:240px;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);background:#fbfaf7;font-size:13.5px}
+nav h3{margin:16px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+nav a{display:block;padding:3px 6px;color:var(--ink);text-decoration:none;border-radius:4px}
+nav a:hover{background:#efece4}
+main{margin-left:240px;padding:28px 40px 80px;max-width:1220px}
+h1{font-size:28px;margin:0 0 6px}
+h2{font-size:22px;margin:0}
+.lead{color:var(--mut);max-width:780px}
+section.op,.intro{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:26px 0}
+.tags{margin:8px 0 12px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;margin:2px 4px 2px 0;border:1px solid}
+.t-dom{background:#eef4ff;border-color:#c9d8f5;color:#24477f}
+.t-lin{background:#f3f0ff;border-color:#d8cff5;color:#4b3a8a}
+.t-obj{background:#eefaf0;border-color:#c5e7cc;color:#22693a}
+.t-img{background:#fff6e8;border-color:#f0d9b0;color:#7a5414}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.formula{background:var(--code);border-radius:8px;padding:10px 14px;font:13.5px/1.6 ui-monospace,Menlo,monospace;white-space:pre;overflow-x:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0;padding:10px 14px;background:#faf8f3;border:1px dashed var(--line);border-radius:8px}
+.controls label{font-size:13px;display:flex;align-items:center;gap:8px}
+.controls output{font:12.5px ui-monospace,Menlo,monospace;min-width:38px}
+.row{border-top:1px solid var(--line);padding:12px 0}
+.row h4{margin:0 0 6px;font-size:14px}
+.figs{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;text-align:center}
+figure canvas{width:168px;height:168px;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
+figure canvas.smooth{image-rendering:auto}
+figure canvas.hist{height:84px;background:#fff}
+figcaption{font-size:12px;color:var(--mut);max-width:168px}
+.note{font-size:13.5px;margin-top:6px;color:#333}
+.note b{color:var(--acc)}
+details.calc{margin-top:14px;background:#fcfbf8;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+details.calc summary{cursor:pointer;font-weight:600}
+table.m{border-collapse:collapse;margin:6px 10px 6px 0;font:12.5px ui-monospace,Menlo,monospace;display:inline-table;vertical-align:middle}
+table.m td{border:1px solid #d6d3ca;padding:2px 6px;text-align:right;min-width:30px}
+table.m td.c{background:#ffe9c7;font-weight:700}
+table.t{border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+table.t th{background:#f3f1ea}
+.q{margin-top:12px;font-size:13.5px;background:#fff8f3;border-left:3px solid var(--acc);padding:8px 12px;border-radius:0 6px 6px 0}
+pre.bin{font:10px/1.05 ui-monospace,Menlo,monospace;background:var(--code);padding:10px;border-radius:8px;display:inline-block}
+pre.bin i{font-style:normal;color:var(--acc);font-weight:700}
+.calcout{font:13px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+@media(max-width:900px){nav{display:none}main{margin:0;padding:16px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main>
+<h1>Guia das 17 operações de PDI</h1>
+<p class="lead">Cada operação cobrada no projeto aparece com explicação, fórmula, categorias, cálculo passo a passo e o resultado aplicado em três imagens: uma imagem normal (paisagem), um terreno de planície no estilo de geração de mundo do Minecraft e uma matriz binária. Tudo é calculado aqui no navegador, com as mesmas fórmulas do app; mexa nos parâmetros e o resultado é refeito.</p>
+
+<div class="intro">
+<h2>As três imagens de teste</h2>
+<div class="figs" id="sources" style="margin:14px 0"></div>
+<div class="grid2">
+<div>
+<p><b>Imagem normal</b> (128×128, RGB): céu em degradê, sol, duas camadas de montanha, árvore e lago com reflexo. Tem regiões suaves, bordas fortes e textura leve, como uma foto.</p>
+<p><b>Terreno</b> (128×128, RGB): mapa visto de cima gerado por ruído de valor (fBm), em blocos de 4×4 px: água, areia, grama, árvores e flores. Tem bordas retas entre blocos, padrão repetitivo e cores saturadas.</p>
+<p><b>Matriz binária</b> (32×32, cinza 8 bits, só 0 e 255): quadrado com um furo, disco, linha diagonal de 1 px, moldura, cruz e pixels isolados. Ideal para ver exatamente o que cada janela faz.</p>
+</div>
+<div><pre class="bin" id="binmat"></pre></div>
+</div>
+<h3>Categorias usadas</h3>
+<p><span class="tag t-dom">Domínio</span> onde a operação age: ponto a ponto (só o próprio pixel), vizinhança (janela espacial), frequência (Fourier), cor, ruído.
+<span class="tag t-lin">Linearidade</span> linear se T(a·f + b·g) = a·T(f) + b·T(g) (convoluções, filtros em frequência); não linear caso contrário (ordem, limiar, log, gama).
+<span class="tag t-obj">Objetivo</span> realce, suavização, bordas, segmentação, análise, degradação ou restauração.
+<span class="tag t-img">Imagem</span> cinza, cor ou ambas.</p>
+<table class="t" id="summary"></table>
+</div>
+
+<div id="ops"></div>
+</main>
+
+<script>
+// ---------- base ----------
+function R(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const mk=(w,h,c)=>({w,h,c,d:new Float32Array(w*h*c)});
+const cl=v=>v<0?0:v>255?255:v;
+function chans(im){const o=[];for(let k=0;k<im.c;k++){const a=new Float32Array(im.w*im.h);for(let i=0;i<a.length;i++)a[i]=im.d[i*im.c+k];o.push(a)}return o}
+function fromCh(w,h,cs){const c=cs.length,im=mk(w,h,c);for(let k=0;k<c;k++)for(let i=0;i<w*h;i++)im.d[i*c+k]=cs[k][i];return im}
+const perCh=(im,f)=>fromCh(im.w,im.h,chans(im).map(a=>f(a,im.w,im.h)));
+const gray=(im,a)=>fromCh(im.w,im.h,[a]);
+function lumA(im){if(im.c==1)return im.d.slice();const a=new Float32Array(im.w*im.h);for(let i=0;i<a.length;i++)a[i]=.299*im.d[3*i]+.587*im.d[3*i+1]+.114*im.d[3*i+2];return a}
+function vA(im){if(im.c==1)return im.d.slice();const a=new Float32Array(im.w*im.h);for(let i=0;i<a.length;i++)a[i]=Math.max(im.d[3*i],im.d[3*i+1],im.d[3*i+2]);return a}
+function mapIm(im,f){const o=mk(im.w,im.h,im.c);for(let i=0;i<im.d.length;i++)o.d[i]=cl(f(im.d[i]));return o}
+const at=(a,w,h,x,y)=>a[(y<0?0:y>=h?h-1:y)*w+(x<0?0:x>=w?w-1:x)];
+function convA(a,w,h,K,n){const r=n>>1,o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)s+=K[(j+r)*n+i+r]*at(a,w,h,x+i,y+j);o[y*w+x]=s}return o}
+function gaussK(n,s){const r=n>>1,K=new Float64Array(n*n);let t=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const v=Math.exp(-(i*i+j*j)/(2*s*s));K[(j+r)*n+i+r]=v;t+=v}return K.map(v=>v/t)}
+function orderA(a,w,h,n,pick){const r=n>>1,o=new Float32Array(w*h),b=new Float32Array(n*n);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)b[k++]=at(a,w,h,x+i,y+j);b.sort();o[y*w+x]=pick(b)}return o}
+const PICK={med:b=>b[b.length>>1],min:b=>b[0],max:b=>b[b.length-1]};
+function adaptA(a,w,h,smax){const o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){for(let s=3;;s+=2){const r=s>>1,b=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)b.push(at(a,w,h,x+i,y+j));b.sort((p,q)=>p-q);const mn=b[0],mx=b[b.length-1],md=b[b.length>>1];if(mn<md&&md<mx){const z=a[y*w+x];o[y*w+x]=(mn<z&&z<mx)?z:md;break}if(s+2>smax){o[y*w+x]=md;break}}}return o}
+function spNoise(im,ps,pp,seed){const r=R(seed),o=mk(im.w,im.h,im.c);o.d.set(im.d);for(let i=0;i<im.w*im.h;i++){const u=r();if(u<pp)for(let k=0;k<im.c;k++)o.d[i*im.c+k]=0;else if(u<pp+ps)for(let k=0;k<im.c;k++)o.d[i*im.c+k]=255}return o}
+function gaussNoise(im,mu,sg,seed){const r=R(seed),o=mk(im.w,im.h,im.c);for(let i=0;i<im.d.length;i++){const u1=Math.max(r(),1e-9),u2=r();o.d[i]=cl(im.d[i]+mu+sg*Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2))}return o}
+function stretch(cs){let mn=1e9,mx=-1e9;cs.forEach(a=>a.forEach(v=>{if(v<mn)mn=v;if(v>mx)mx=v}));const s=mx>mn?255/(mx-mn):0;return cs.map(a=>a.map(v=>(v-mn)*s))}
+
+// ---------- FFT ----------
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(let len=2;len<=n;len<<=1){const ang=2*Math.PI/len*(inv?1:-1),wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const a=i+k,b=a+len/2,tr=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function fft2(re,im,w,h,inv){let a=new Float64Array(w),b=new Float64Array(w);for(let y=0;y<h;y++){for(let x=0;x<w;x++){a[x]=re[y*w+x];b[x]=im[y*w+x]}fft(a,b,inv);for(let x=0;x<w;x++){re[y*w+x]=a[x];im[y*w+x]=b[x]}}
+a=new Float64Array(h);b=new Float64Array(h);for(let x=0;x<w;x++){for(let y=0;y<h;y++){a[y]=re[y*w+x];b[y]=im[y*w+x]}fft(a,b,inv);for(let y=0;y<h;y++){re[y*w+x]=a[y];im[y*w+x]=b[y]}}}
+// H depends only on D; D measured with wrap-around (no fftshift). D0 is given for 128 px and scaled to the image size.
+function freqOp(im,Hd,hp,D0){const {w,h}=im,d0=D0*w/128,H=D=>Hd(D,d0);
+let cs=chans(im).map(a=>{const re=Float64Array.from(a),ii=new Float64Array(w*h);fft2(re,ii,w,h,false);for(let v=0;v<h;v++)for(let u=0;u<w;u++){const du=Math.min(u,w-u),dv=Math.min(v,h-v),g=H(Math.hypot(du,dv));re[v*w+u]*=g;ii[v*w+u]*=g}fft2(re,ii,w,h,true);return Float32Array.from(re,x=>x/(w*h))});
+cs=hp?stretch(cs):cs.map(a=>a.map(cl));
+const re=Float64Array.from(lumA(im)),ii=new Float64Array(w*h);fft2(re,ii,w,h,false);
+const sp=new Float32Array(w*h),hm=new Float32Array(w*h);let mx=0;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x+w/2)%w,v=(y+h/2)%h,m=Math.log(1+Math.hypot(re[v*w+u],ii[v*w+u]));sp[y*w+x]=m;if(m>mx)mx=m;hm[y*w+x]=255*H(Math.hypot(x-w/2,y-h/2))}
+return [{l:'Entrada',im},{l:'Espectro log(1+|F|) centrado',im:gray(im,sp.map(v=>v/mx*255))},{l:'Filtro H(u,v) centrado',im:gray(im,hm)},{l:'Resultado'+(hp?' (esticado 0..255)':''),im:fromCh(w,h,cs)}]}
+const HF={glp:(D,d)=>Math.exp(-D*D/(2*d*d)),ghp:(D,d)=>1-Math.exp(-D*D/(2*d*d)),blp:(D,d,n)=>1/(1+Math.pow(D/d,2*n)),bhp:(D,d,n)=>D==0?0:1/(1+Math.pow(d/D,2*n))};
+
+// ---------- test images ----------
+function genNormal(S=128){const w=S,h=S,im=mk(w,h,3),r=R(7),shore=92,q=128/S;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function scene(x,y){let c=mix([60,120,205],[252,192,140],Math.min(1,y/86));
+const d=Math.hypot(x-92,y-38),g=Math.max(0,1-d/42)**2;c=c.map((v,i)=>v+g*[90,70,20][i]);if(d<11)c=[255,242,205];
+const m1=60+10*Math.sin(x*.07+1)+6*Math.sin(x*.19);if(y>m1)c=mix([128,110,160],[100,92,140],(y-m1)/30);
+const m2=74+8*Math.sin(x*.05+3)+5*Math.sin(x*.23+1);if(y>m2)c=mix([62,78,70],[40,70,45],(y-m2)/20);
+if(x>=17&&x<=20&&y>=66&&y<shore)c=[70,45,30];if(Math.hypot(x-19,y-60)<10)c=[30+8*Math.sin(x+y),75,35];
+return c}
+for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){const x=X*q,y=Y*q;let c=y<shore?scene(x,y):scene(x+1.6*Math.sin(y*.9),2*shore-y-q).map((v,i)=>v*.62+[5,15,35][i]);
+for(let k=0;k<3;k++)im.d[(Y*w+X)*3+k]=cl(c[k]+(r()-.5)*8)}return im}
+function genTerrain(S=128){const w=S,h=S,B=32,bs=S/32,im=mk(w,h,3),r=R(42),g=new Float32Array(34*34).map(()=>r());
+const n=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,s=t=>t*t*(3-2*t),G=(i,j)=>g[(j%34)*34+(i%34)],a=G(xi,yi),b=G(xi+1,yi),c=G(xi,yi+1),d=G(xi+1,yi+1),u=s(xf),v=s(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const H=[],T=[];for(let by=0;by<B;by++)for(let bx=0;bx<B;bx++)H.push(.6*n(bx/9,by/9)+.3*n(bx/4+5,by/4+5)+.1*n(bx/2+11,by/2+11));
+const kind=H.map(v=>v<.36?'w':v<.40?'s':'g'),blk=kind.map((k,i)=>k=='w'?[45,85+H[i]*120,205]:k=='s'?[220,208,160]:[100+40*(H[i]-.4),165+30*(H[i]-.4),66]);
+for(let by=1;by<B-1;by++)for(let bx=1;bx<B-1;bx++){const i=by*B+bx;if(kind[i]=='g'&&H[i]>.47&&r()<.05){for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){blk[(by+j)*B+bx+k]=(j||k)?[48,104,38]:[64,128,46];kind[(by+j)*B+bx+k]='t'}}else if(kind[i]=='g'&&r()<.04)kind[i]=r()<.5?'fy':'fr'}
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=Math.floor(y/bs)*B+Math.floor(x/bs),fx=Math.floor(x*4/bs)&3,fy=Math.floor(y*4/bs)&3;let c=blk[i];const j=(r()-.5)*(kind[i]=='w'?10:18);
+if(kind[i][0]=='f'&&fx>0&&fx<3&&fy>0&&fy<3)c=kind[i]=='fy'?[240,220,60]:[205,40,40];
+for(let k=0;k<3;k++)im.d[(y*w+x)*3+k]=cl(c[k]+j)}return im}
+function genBin(){const w=32,h=32,im=mk(w,h,1),a=im.d,set=(x,y,v=255)=>{if(x>=0&&y>=0&&x<w&&y<h)a[y*w+x]=v};
+for(let y=3;y<=11;y++)for(let x=3;x<=11;x++)set(x,y);set(7,7,0);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(Math.hypot(x-23,y-7)<=5)set(x,y);
+for(let i=0;i<11;i++)set(3+i,17+i);
+for(let y=18;y<=29;y++)for(let x=18;x<=29;x++)if(x<20||x>27||y<20||y>27)set(x,y);
+for(let i=-2;i<=2;i++){set(23+i,23);set(23,23+i)}
+[[15,4],[28,14],[8,26],[15,14],[2,30]].forEach(p=>set(...p));return im}
+const IMGS=[{k:'n',name:'Imagem normal (paisagem)',im:genNormal(),cls:'smooth'},{k:'t',name:'Terreno (planície estilo Minecraft)',im:genTerrain()},{k:'b',name:'Matriz binária 32×32',im:genBin()}];
+
+// ---------- drawing ----------
+function cv(im,cls){const c=document.createElement('canvas');c.width=im.w;c.height=im.h;if(cls)c.className=cls;const x=c.getContext('2d'),id=x.createImageData(im.w,im.h);for(let i=0;i<im.w*im.h;i++){const p=i*im.c,r=im.d[p],g=im.c==3?im.d[p+1]:r,b=im.c==3?im.d[p+2]:r;id.data.set([r,g,b,255],4*i)}x.putImageData(id,0,0);return c}
+function histCv(a){const c=document.createElement('canvas');c.width=256;c.height=128;c.className='hist';const x=c.getContext('2d'),hs=new Float32Array(256);a.forEach(v=>hs[Math.round(cl(v))]++);const mx=Math.max(...hs);x.fillStyle='#fff';x.fillRect(0,0,256,128);x.fillStyle='#9a3b1e';for(let i=0;i<256;i++){const hh=Math.max(hs[i]?2:0,hs[i]/mx*124);x.fillRect(i,128-hh,1,hh)}return c}
+function fig(it,cls){const f=document.createElement('figure');f.appendChild(it.h?histCv(it.h):cv(it.im,it.im.w>64?cls:''));const c=document.createElement('figcaption');c.textContent=it.l;f.appendChild(c);return f}
+const f2=v=>(+v).toFixed(2).replace('.',','),f1=v=>(+v).toFixed(1).replace('.',','),f4=v=>(+v).toFixed(4).replace('.',',');
+const mat=(m,fmt=v=>v,cen=true)=>{const n=m.length;return '<table class="m">'+m.map((r,j)=>'<tr>'+r.map((v,i)=>`<td${cen&&i==n>>1&&j==n>>1?' class="c"':''}>${fmt(v)}</td>`).join('')+'</tr>').join('')+'</table>'};
+const P3=[[52,55,61],[59,79,61],[85,170,64]],PB=[[0,0,0],[0,255,255],[0,255,255]];
+const flat=m=>m.flat(),bin01=m=>m.map(r=>r.map(v=>v?1:0));
+const tableRS=(rs,f,head='s')=>'<table class="t"><tr><th>r</th>'+rs.map(r=>`<td>${r}</td>`).join('')+`</tr><tr><th>${head}</th>`+rs.map(r=>`<td>${Math.round(cl(f(r)))}</td>`).join('')+'</tr></table>';
+const RS=[0,32,64,100,128,192,255];
+function rgb2hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){if(mx==r)H=60*(((g-b)/d)%6);else if(mx==g)H=60*((b-r)/d+2);else H=60*((r-g)/d+4)}if(H<0)H+=360;return [H,mx?d/mx:0,mx]}
+function sobelK(n){let b=[1];for(let i=0;i<n-1;i++)b=[...b,0].map((v,j)=>v+(j?b[j-1]:0));let p=[1];for(let i=0;i<n-3;i++)p=[...p,0].map((v,j)=>v+(j?p[j-1]:0));const d=new Array(n).fill(0);p.forEach((v,j)=>{d[j]-=v;d[j+2]+=v});return {s:b,d}}
+
+// ---------- operations ----------
+const sliderN={k:'n',l:'janela n×n',min:3,max:15,step:2,v:3};
+const OPS=[
+{fam:'Intensidade (ponto a ponto)',id:'limiar',name:'Limiarização',tags:[['dom','Ponto a ponto'],['lin','Não linear'],['obj','Segmentação'],['img','Cinza e cor']],params:[{k:'T',l:'limiar k',min:0,max:255,step:1,v:128}],
+exp:'Cada pixel vira branco ou preto comparando sua intensidade com o limiar k. Não olha os vizinhos. Em imagem colorida usa a luminância, então o resultado é sempre preto e branco. É a forma mais simples de separar objeto e fundo pelo brilho.',
+f:'s = 255  se r ≥ k\ns = 0    se r < k\ncolorida: r = Y = 0,299R + 0,587G + 0,114B',
+run:(im,p)=>{const a=lumA(im);return [{l:'Entrada',im},{l:'Limiarizada (k='+p.T+')',im:gray(im,a.map(v=>v>=p.T?255:0))},{l:'Histograma da entrada',h:a}]},
+calc:p=>`Com k = ${p.T}:`+tableRS(RS,r=>r>=p.T?255:0)+`Pixel (200, 120, 40): Y = 0,299·200 + 0,587·120 + 0,114·40 = ${f1(.299*200+.587*120+.114*40)} → ${(.299*200+.587*120+.114*40)>=p.T?255:0}`,
+notes:{n:'Céu e sol (claros) ficam brancos; montanhas, árvore e lago (escuros) viram preto. Subindo k, só o sol e o horizonte sobrevivem.',t:'A água (azul escura, Y baixo) separa fácil da areia (a mais clara). Com k ≈ 140 a grama vira preta e só a areia e as flores amarelas ficam brancas.',b:'Para qualquer 0 < k ≤ 255 nada muda: a imagem já só tem 0 e 255. k = 0 deixa tudo branco porque todo r ≥ 0.'},
+q:'<b>P:</b> Qual a curva de transformação? <b>R:</b> Um degrau em r = k. O histograma de saída tem só dois valores. Escolher k num vale do histograma (bimodal) separa bem os objetos.'},
+
+{fam:'Intensidade (ponto a ponto)',id:'log',name:'Transformação logarítmica',tags:[['dom','Ponto a ponto'],['lin','Não linear'],['obj','Realce'],['img','Cinza e cor']],params:[{k:'c',l:'ganho c',min:.1,max:3,step:.05,v:1}],
+exp:'Expande os tons escuros e comprime os claros. A curva sobe rápido perto de r = 0 e achata perto de 255. É usada para ver detalhes nas sombras e para exibir o espectro de Fourier, cuja faixa de valores é enorme.',
+f:'s = c · log(1 + r)\nnormalizado: s = c · 255 · log(1 + r) / log(256)\n(c = 1 leva 255 em 255; aplicado em cada canal)',
+run:(im,p)=>[{l:'Entrada',im},{l:'Log (c='+f2(p.c)+')',im:mapIm(im,r=>p.c*255*Math.log(1+r)/Math.log(256))}],
+calc:p=>tableRS(RS,r=>p.c*255*Math.log(1+r)/Math.log(256))+`Ex.: r = 64 → ${f2(p.c)} · 255 · ln(65)/ln(256) = ${f2(p.c)} · 255 · ${f4(Math.log(65)/Math.log(256))} = ${f1(p.c*255*Math.log(65)/Math.log(256))}`,
+notes:{n:'Montanhas, árvore e reflexo do lago clareiam e mostram detalhe; o céu e o sol, já claros, quase não mudam (ficam lavados).',t:'A água escura ganha brilho e fica mais próxima da grama; as diferenças entre tons de grama e areia, que já são claros, ficam comprimidas.',b:'0 → 0 (log 1 = 0) e 255 → 255·c, saturando em 255 se c ≥ 1. Com c ≥ 1 a binária não muda; com c < 1 o branco vira cinza.'},
+q:'<b>P:</b> O que acontece com uma imagem quase toda escura? <b>R:</b> Fica bem mais clara e mostra detalhes nas sombras, porque a derivada do log é maior perto de zero.'},
+
+{fam:'Intensidade (ponto a ponto)',id:'gama',name:'Transformação de potência (gama)',tags:[['dom','Ponto a ponto'],['lin','Não linear'],['obj','Realce'],['img','Cinza e cor']],params:[{k:'g',l:'gama γ',min:.1,max:5,step:.05,v:.5},{k:'c',l:'ganho c',min:0,max:2,step:.05,v:1}],
+exp:'Curva de potência com r normalizado em 0..1. γ < 1 clareia (expande escuros, parecido com o log), γ > 1 escurece (expande claros). γ = 1 com c = 1 é a identidade. É a base da correção de gama de monitores.',
+f:'s = c · r^γ   (r, s em 0..1)\nem 8 bits: s = 255 · c · (r/255)^γ',
+run:(im,p)=>[{l:'Entrada',im},{l:`Gama (γ=${f2(p.g)}, c=${f2(p.c)})`,im:mapIm(im,r=>255*p.c*Math.pow(r/255,p.g))}],
+calc:p=>tableRS(RS,r=>255*p.c*Math.pow(r/255,p.g))+`Ex.: r = 64 → 255 · ${f2(p.c)} · (64/255)^${f2(p.g)} = 255 · ${f2(p.c)} · ${f4(Math.pow(64/255,p.g))} = ${f1(255*p.c*Math.pow(64/255,p.g))}`,
+notes:{n:'γ = 0,5 abre montanhas e lago; γ = 2,5 escurece tudo e deixa só céu e sol com contraste.',t:'γ > 1 separa melhor os tons de grama (que são médios e claros); γ < 1 revela variação dentro da água.',b:'0^γ = 0 e 1^γ = 1: a binária só muda com c (o branco vira 255·c). O γ não tem efeito em 0 e 255.'},
+q:'<b>P:</b> Diferença entre log e gama? <b>R:</b> O log tem uma única forma; a gama é uma família de curvas, ajustável para clarear (γ<1) ou escurecer (γ>1).'},
+
+{fam:'Intensidade (ponto a ponto)',id:'equal',name:'Equalização de histograma',tags:[['dom','Ponto a ponto (mapa global)'],['lin','Não linear'],['obj','Realce de contraste'],['img','Cinza (desabilitada para cor no enunciado)']],params:[],
+exp:'Redistribui os níveis para que o histograma fique o mais plano possível. O mapa de cada nível é a distribuição acumulada (CDF) normalizada: níveis muito frequentes são afastados, níveis raros são aproximados. Não tem parâmetros. O enunciado cita a equalização como exemplo de operação a desabilitar em imagens coloridas; aqui as coloridas são mostradas equalizando V (do HSV) e escalando R, G, B por V\'/V, que mantém matiz e saturação, só para comparação.',
+f:'h(r) = nº de pixels com nível r\nCDF(r) = h(0) + h(1) + ... + h(r)\ns = round( (CDF(r) − CDFmin) / (N − CDFmin) · (L − 1) )\nN = total de pixels, L = 256',
+run:im=>{const v=vA(im),hs=new Float64Array(256);v.forEach(x=>hs[x|0]++);let c=0,cmin=-1;const lut=new Float64Array(256),N=v.length;for(let i=0;i<256;i++){c+=hs[i];if(cmin<0&&c>0)cmin=c;lut[i]=N==cmin?i:Math.round((c-cmin)/(N-cmin)*255)}
+let o;if(im.c==1)o=gray(im,v.map(x=>lut[x|0]));else{o=mk(im.w,im.h,3);for(let i=0;i<N;i++){const s=v[i]?lut[v[i]|0]/v[i]:0;for(let k=0;k<3;k++)o.d[3*i+k]=cl(im.d[3*i+k]*s)}}
+return [{l:'Entrada',im},{l:'Equalizada',im:o},{l:'Histograma antes'+(im.c==3?' (V)':''),h:v},{l:'Histograma depois'+(im.c==3?' (V)':''),h:vA(o)}]},
+calc:()=>{const img=[0,1,1,2,1,2,2,2,2,3,3,1,1,2,6,7],L=8,N=16,h=new Array(L).fill(0);img.forEach(v=>h[v]++);let c=0,cm=-1,rows='';for(let r=0;r<L;r++){c+=h[r];if(cm<0&&c>0)cm=c;rows+=`<tr><td>${r}</td><td>${h[r]}</td><td>${c}</td><td>${h[r]?`round((${c}−${cm})/(${N}−${cm})·7) = ${Math.round((c-cm)/(N-cm)*7)}`:'sem pixels, não importa'}</td></tr>`}
+return `Exemplo com imagem 4×4 de 3 bits (L = 8):<br>${mat([img.slice(0,4),img.slice(4,8),img.slice(8,12),img.slice(12)],v=>v,false)}<table class="t"><tr><th>r</th><th>h(r)</th><th>CDF</th><th>s</th></tr>${rows}</table>Os níveis 1 e 2, que concentram 12 dos 16 pixels, são afastados (1 → 2, 2 → 5); os níveis raros 6 e 7 vão para perto do topo.`},
+notes:{n:'O histograma original concentra os tons médios do céu; depois ele se espalha por toda a faixa e o contraste das montanhas aumenta. Os vales no histograma de saída mostram que os níveis só se movem, nunca se dividem.',t:'Muitos pixels de grama em poucos níveis: a grama ganha variação forte (textura dos blocos aparece) e a água fica mais escura.',b:'Dois picos (0 e 255) continuam dois picos em 0 e 255: a equalização não separa pixels de mesmo nível. Resultado idêntico à entrada.'},
+q:'<b>P:</b> Por que o histograma equalizado não fica perfeitamente plano? <b>R:</b> Porque no caso discreto todos os pixels de um mesmo nível vão para um único nível de saída; só dá para espalhar níveis, não dividir.'},
+
+{fam:'Intensidade (ponto a ponto)',id:'fatia',name:'Fatiamento por intensidade',tags:[['dom','Ponto a ponto'],['lin','Não linear'],['obj','Realce / segmentação'],['img','Cinza e cor']],params:[{k:'A',l:'A',min:0,max:255,step:1,v:100},{k:'B',l:'B',min:0,max:255,step:1,v:180},{k:'keep',l:'fundo',opts:[[0,'zerar (binário)'],[1,'preservar']],v:0}],
+exp:'Destaca uma faixa de interesse [A, B]: os níveis dentro dela viram branco. Fora da faixa, o pixel vira 0 (resultado binário) ou mantém o valor original (realça a faixa sem perder o resto). Em coloridas o teste usa a luminância e os pixels preservados mantêm a cor.',
+f:'s = 255           se A ≤ r ≤ B\ns = 0 ou s = r   fora da faixa (zerar / preservar)',
+run:(im,p)=>{const y=lumA(im),A=Math.min(p.A,p.B),B=Math.max(p.A,p.B),o=mk(im.w,im.h,im.c);for(let i=0;i<y.length;i++)for(let k=0;k<im.c;k++)o.d[i*im.c+k]=(y[i]>=A&&y[i]<=B)?255:(+p.keep?im.d[i*im.c+k]:0);return [{l:'Entrada',im},{l:`Fatiada [${A}, ${B}]`,im:o}]},
+calc:p=>{const A=Math.min(p.A,p.B),B=Math.max(p.A,p.B);return `A = ${A}, B = ${B}, fundo ${+p.keep?'preservado':'zerado'}:`+tableRS(RS,r=>(r>=A&&r<=B)?255:(+p.keep?r:0))},
+notes:{n:'Com [100, 180] os tons médios (montanha distante e parte do céu) viram brancos. Preservando o fundo, o resto da paisagem continua visível.',t:'Uma faixa estreita seleciona um material: [140, 160] pega a grama, [190, 215] pega a areia. É uma segmentação por faixa.',b:'Só existe 0 e 255: se 255 está em [A, B] os objetos ficam brancos; se 0 está, o fundo vira branco. Qualquer faixa sem 0 nem 255 zera tudo (ou não muda nada se preservar).'},
+q:'<b>P:</b> Diferença para a limiarização? <b>R:</b> A limiarização usa um só limite (degrau); o fatiamento usa dois limites (pulso) e pode preservar o fundo.'},
+
+{fam:'Cor',id:'rgb',name:'Decomposição em componentes RGB',tags:[['dom','Cor (ponto a ponto)'],['lin','Linear (projeção)'],['obj','Análise'],['img','Só colorida']],params:[],
+exp:'Separa a imagem colorida em três imagens cinza, uma por canal. Cada canal mostra quanto de vermelho, verde ou azul cada pixel tem: claro = muito daquela cor. Para imagens cinza a operação deve ser desabilitada, pois R = G = B.',
+f:'R(x,y) = f(x,y).r   G(x,y) = f(x,y).g   B(x,y) = f(x,y).b\ncada um exibido como cinza 8 bits',
+run:im=>{if(im.c==1)return [{l:'Entrada (cinza)',im},{l:'R = cinza',im},{l:'G = cinza',im},{l:'B = cinza',im}];const c=chans(im);return [{l:'Entrada',im},{l:'Canal R',im:gray(im,c[0])},{l:'Canal G',im:gray(im,c[1])},{l:'Canal B',im:gray(im,c[2])}]},
+calc:()=>`Pixel laranja (200, 120, 40) → R = 200 (claro), G = 120 (médio), B = 40 (escuro).<br>Pixel de grama (110, 170, 70) → R = 110, G = 170, B = 70: a grama é mais clara no canal G.<br>Pixel cinza (128, 128, 128) → os três canais valem 128.`,
+notes:{n:'O céu é claro em B e escuro em R no topo; o pôr do sol perto do horizonte é claro em R. O sol é branco nos três canais.',t:'A grama brilha em G, a água brilha em B e fica preta em R, a areia é clara nos três (cor próxima do branco). Flores vermelhas só aparecem em R.',b:'Imagem cinza: os três canais são iguais à própria imagem. No app a operação fica desabilitada para cinza; aqui mostramos o que ela daria.'},
+q:'<b>P:</b> Por que a areia aparece clara nos três canais? <b>R:</b> Porque sua cor tem R, G e B altos (bege é perto do branco); só o azul é um pouco menor.'},
+
+{fam:'Cor',id:'hsv',name:'Decomposição em componentes HSV',tags:[['dom','Cor (ponto a ponto)'],['lin','Não linear'],['obj','Análise'],['img','Só colorida']],params:[],
+exp:'Converte RGB para matiz (H, o ângulo da cor no círculo cromático), saturação (S, quão pura é a cor) e valor (V, o brilho máximo). Cada componente vira uma imagem cinza. H vai de 0° a 360° e é exibido como 0..255; note que vermelho (0°) e vermelho (360°) ficam em extremos opostos do cinza.',
+f:'V = max(R,G,B)\nS = (V − min(R,G,B)) / V   (S = 0 se V = 0)\nH = 60° · ((G−B)/Δ mod 6)  se max = R\n    60° · ((B−R)/Δ + 2)    se max = G\n    60° · ((R−G)/Δ + 4)    se max = B\nΔ = max − min; exibição: H·255/360, S·255, V',
+run:im=>{if(im.c==1){const z=new Float32Array(im.w*im.h);return [{l:'Entrada (cinza)',im},{l:'H = 0 (sem matiz)',im:gray(im,z)},{l:'S = 0',im:gray(im,z)},{l:'V = cinza',im}]}const H=new Float32Array(im.w*im.h),S=H.slice(),V=H.slice();for(let i=0;i<H.length;i++){const [h,s,v]=rgb2hsv(im.d[3*i],im.d[3*i+1],im.d[3*i+2]);H[i]=h/360*255;S[i]=s*255;V[i]=v}return [{l:'Entrada',im},{l:'H (matiz)',im:gray(im,H)},{l:'S (saturação)',im:gray(im,S)},{l:'V (valor)',im:gray(im,V)}]},
+calc:()=>{const [h,s,v]=rgb2hsv(200,120,40);return `Pixel (200, 120, 40): max = 200 (R), min = 40, Δ = 160<br>V = 200<br>S = 160/200 = ${f2(s)} → ${Math.round(s*255)}<br>H = 60° · ((120 − 40)/160 mod 6) = 60° · 0,5 = ${f1(h)}° → ${Math.round(h/360*255)}<br><br>Pixel cinza (128,128,128): Δ = 0 → S = 0, H indefinido (0), V = 128.`},
+notes:{n:'H separa céu azul (H ≈ 210°, cinza claro) do pôr do sol laranja (H ≈ 30°, escuro). S é alto no céu e baixo perto do sol e nas sombras. V parece uma versão em cinza clara da foto.',t:'H mostra três materiais com tons bem distintos (água azul, grama verde, areia amarela): é ótimo para segmentar. As flores vermelhas viram quase preto em H.',b:'Cinza não tem cor: S = 0 e H = 0 em toda a imagem, V = a própria imagem. No app a operação fica desabilitada para cinza.'},
+q:'<b>P:</b> Por que HSV ajuda a segmentar por cor? <b>R:</b> O matiz H quase não muda com a iluminação; sombra e luz alteram V, não H.'},
+
+{fam:'Espacial: suavização',id:'gauss',name:'Filtro de média gaussiana',tags:[['dom','Vizinhança (convolução)'],['lin','Linear'],['obj','Suavização (passa-baixa)'],['img','Cinza e cor']],params:[{k:'s',l:'desvio σ',min:.3,max:5,step:.1,v:1.5},{...sliderN,v:7}],
+exp:'Média ponderada da janela n×n com pesos de uma gaussiana 2D: o centro pesa mais e os vizinhos distantes menos. Os pesos são normalizados para somar 1, então regiões constantes não mudam. Quanto maior σ, mais borrado. A janela deve ter cerca de 6σ para não cortar a gaussiana.',
+f:'w(x,y) = exp( −(x² + y²) / 2σ² )\ng(x,y) = Σ w(i,j) · f(x+i, y+j) / Σ w(i,j)',
+run:(im,p)=>{const K=gaussK(p.n,p.s);return [{l:'Entrada',im},{l:`Gaussiano σ=${f1(p.s)}, ${p.n}×${p.n}`,im:perCh(im,(a,w,h)=>convA(a,w,h,K,p.n))}]},
+calc:p=>{const K=gaussK(3,p.s),Km=[[0,1,2],[3,4,5],[6,7,8]].map(r=>r.map(i=>K[i]));const sum=P=>flat(P).reduce((s,v,i)=>s+v*K[i],0);
+return `Pesos 3×3 normalizados para σ = ${f1(p.s)}:<br>${mat(Km,f4)}<br>Vizinhança P: ${mat(P3)} g = Σ w·P = ${f1(sum(P3))} (centro era 79; o 170 puxa a média para cima)<br>Canto do quadrado binário: ${mat(bin01(PB))} g = ${f1(sum(PB))} (borda vira cinza intermediário)`},
+notes:{n:'Bordas das montanhas, árvore e sol ficam suaves; o ruído leve da foto some. σ alto faz parecer desfocado.',t:'As bordas retas entre blocos viram transições suaves e a textura dos blocos desaparece. Flores viram manchas.',b:'Os objetos ganham bordas cinza (não é mais binária). A linha diagonal e os pixels isolados ficam fracos e espalhados.'},
+q:'<b>P:</b> Por que gaussiano em vez da média simples? <b>R:</b> Os pesos caem suavemente, então não cria artefatos de anel/bloco, e a transformada de uma gaussiana é outra gaussiana (passa-baixa suave).'},
+
+{fam:'Espacial: suavização',id:'ordem',name:'Filtros de mediana, mínimo e máximo',tags:[['dom','Vizinhança'],['lin','Não linear (estatística de ordem)'],['obj','Restauração / morfologia'],['img','Cinza e cor']],params:[{k:'m',l:'filtro',opts:[['med','mediana'],['min','mínimo'],['max','máximo']],v:'med'},sliderN,{k:'sp',l:'entrada',opts:[[0,'original'],[.1,'com sal e pimenta 10%']],v:.1}],
+exp:'Ordena os n² valores da janela e escolhe o do meio (mediana), o menor (mínimo) ou o maior (máximo). A mediana remove ruído impulsivo sem borrar bordas como a média. O mínimo remove sal (pontos brancos) e encolhe objetos claros (erosão); o máximo remove pimenta e cresce objetos claros (dilatação).',
+f:'z1 ≤ z2 ≤ ... ≤ zN   (N = n², valores da janela ordenados)\nmediana = z((N+1)/2)   mínimo = z1   máximo = zN',
+run:(im,p)=>{const src=+p.sp?spNoise(im,+p.sp/2,+p.sp/2,3):im;return [{l:+p.sp?'Entrada com sal e pimenta':'Entrada',im:src},{l:`${{med:'Mediana',min:'Mínimo',max:'Máximo'}[p.m]} ${p.n}×${p.n}`,im:perCh(src,(a,w,h)=>orderA(a,w,h,p.n,PICK[p.m]))}]},
+calc:()=>{const s=flat(P3).sort((a,b)=>a-b),sb=flat(PB).sort((a,b)=>a-b);return `Vizinhança P: ${mat(P3)} ordenada: [${s.join(', ')}]<br>mediana = ${s[4]} · mínimo = ${s[0]} · máximo = ${s[8]} (o 170, um outlier, não afeta a mediana)<br><br>Canto do quadrado binário: ${mat(bin01(PB))} ordenada: [${bin01([sb])[0].join(', ')}]<br>mediana = ${sb[4]?1:0} (só 4 de 9 são brancos: o canto é arredondado) · mínimo = 0 (canto é erodido) · máximo = 1`},
+notes:{n:'Mediana 3×3 limpa quase todo o sal e pimenta mantendo o contorno das montanhas. Mínimo escurece e espalha o preto; máximo clareia e espalha o branco.',t:'A mediana arredonda os cantos dos blocos e apaga flores (detalhes de 2×2 px). Mínimo expande água e árvores (escuros); máximo expande areia.',b:'Com ruído, a mediana 3×3 limpa o fundo mas também apaga a linha fina e arredonda cantos. Sem ruído (troque a entrada): mediana 3×3 apaga os pixels isolados, a linha diagonal de 1 px e fecha o furo do quadrado. Mínimo erode tudo (a linha e a moldura fina somem); máximo dilata (o furo fecha, objetos engordam).'},
+q:'<b>P:</b> Qual filtro usar contra ruído só de sal? <b>R:</b> Mínimo (ou mediana). Só de pimenta: máximo. Sal e pimenta: mediana.'},
+
+{fam:'Espacial: realce e bordas',id:'unsharp',name:'Máscara de aguçamento (unsharp masking)',tags:[['dom','Vizinhança'],['lin','Linear'],['obj','Realce (nitidez)'],['img','Cinza e cor']],params:[{k:'k',l:'ganho k',min:0,max:5,step:.1,v:1.5},{k:'s',l:'σ do borrão',min:.3,max:4,step:.1,v:1},{...sliderN,v:5}],
+exp:'Borra a imagem, subtrai o borrão do original para obter a máscara (só os detalhes, ou seja, as altas frequências) e soma a máscara de volta multiplicada pelo ganho k. k = 1 é a máscara de nitidez clássica; k > 1 é high-boost.',
+f:'máscara = f − borrão(f)\ng = f + k · máscara',
+run:(im,p)=>{const K=gaussK(p.n,p.s),bl=perCh(im,(a,w,h)=>convA(a,w,h,K,p.n)),o=mk(im.w,im.h,im.c),m=mk(im.w,im.h,im.c);for(let i=0;i<o.d.length;i++){const d=im.d[i]-bl.d[i];o.d[i]=cl(im.d[i]+p.k*d);m.d[i]=cl(128+2*d)}return [{l:'Entrada',im},{l:'Borrada',im:mapIm(bl,v=>v)},{l:'Máscara (128 + 2·(f − borrão))',im:m},{l:`Aguçada k=${f1(p.k)}`,im:o}]},
+calc:p=>{const K=gaussK(3,p.s),b=P=>flat(P).reduce((s,v,i)=>s+v*K[i],0),one=(P,c)=>{const bl=b(P),m=c-bl;return `borrão = ${f1(bl)} · máscara = ${c} − ${f1(bl)} = ${f1(m)} · g = ${c} + ${f1(p.k)}·${f1(m)} = ${f1(c+p.k*m)} → ${Math.round(cl(c+p.k*m))}`};
+return `(cálculo com janela 3×3, σ = ${f1(p.s)})<br>Vizinhança P ${mat(P3)} ${one(P3,79)}<br>Canto binário ${mat(bin01(PB))} ${one(PB,255)} (o branco já está no máximo; o lado escuro da borda vai abaixo de 0 e é cortado)`},
+notes:{n:'Contornos das montanhas, árvore e sol ficam mais definidos. k alto cria halos claros e escuros ao lado das bordas e realça o ruído da foto.',t:'As bordas dos blocos ganham contorno duplo (claro de um lado, escuro do outro), deixando o mapa com aspecto mais pixelado.',b:'0 e 255 já estão nos extremos: o overshoot é cortado e a binária volta praticamente igual. A máscara mostra contornos claros e escuros em volta dos objetos.'},
+q:'<b>P:</b> Por que aparecem halos nas bordas? <b>R:</b> A máscara é positiva de um lado da borda e negativa do outro; somada com ganho, cria overshoot e undershoot.'},
+
+{fam:'Espacial: realce e bordas',id:'lap',name:'Realce por Laplaciano',tags:[['dom','Vizinhança (convolução)'],['lin','Linear'],['obj','Realce (2ª derivada)'],['img','Cinza e cor']],params:[{k:'c',l:'ganho c',min:0,max:2,step:.05,v:1},{...sliderN,max:9}],
+exp:'O laplaciano é a soma das segundas derivadas: é zero em regiões constantes e em rampas, e muda de sinal nas bordas. Subtraindo o laplaciano da imagem, as bordas ficam mais nítidas. O laplaciano ajustado é exibido com zero em cinza médio (128): claro = positivo, escuro = negativo. É isotrópico (não depende da direção).',
+f:'kernel 3×3 (8 vizinhos):   1  1  1\n                           1 −8  1\n                           1  1  1\n∇²f = Σ vizinhos − 8·f(centro)   (n maior: reescalado)\ng = f − c · ∇²f\nexibição do laplaciano: 128 + 0,5 · c · ∇²f',
+run:(im,p)=>{const n=p.n,N=n*n,K=new Float64Array(N).fill(8/(N-1));K[N>>1]=-8;const L=perCh(im,(a,w,h)=>convA(a,w,h,K,n));const g=mk(im.w,im.h,im.c),d=mk(im.w,im.h,im.c);for(let i=0;i<g.d.length;i++){g.d[i]=cl(im.d[i]-p.c*L.d[i]);d.d[i]=cl(127.5+.5*p.c*L.d[i])}return [{l:'Entrada',im},{l:'Laplaciano ajustado',im:d},{l:`Realçada (c=${f2(p.c)})`,im:g}]},
+calc:p=>{const one=P=>{const c=P[1][1],s=flat(P).reduce((a,b)=>a+b,0)-c,l=s-8*c;return `Σ vizinhos = ${s} · ∇² = ${s} − 8·${c} = ${l} · g = ${c} − ${f2(p.c)}·(${l}) = ${f1(c-p.c*l)} → ${Math.round(cl(c-p.c*l))} · exibição = ${Math.round(cl(127.5+.5*p.c*l))}`};return `(janela 3×3)<br>Vizinhança P ${mat(P3)} ${one(P3)}<br>Canto binário ${mat(PB)} ${one(PB)}`},
+notes:{n:'O laplaciano ajustado é quase todo cinza médio e mostra os contornos e o ruído fino. A imagem realçada fica mais nítida, mas o ruído também cresce.',t:'O laplaciano desenha o grid dos blocos e a textura de cada bloco. O realce exagera essa textura (aspecto granulado).',b:'O laplaciano mostra contorno duplo: claro fora e escuro dentro dos objetos. Pixels isolados viram pontos com halo. Na realçada, os valores saem do intervalo e são cortados, então a binária muda pouco.'},
+q:'<b>P:</b> Por que g = f − c·∇²f e não f + c·∇²f? <b>R:</b> Porque o centro do kernel é negativo; com centro positivo o sinal se inverte. A ideia é sempre aumentar a diferença entre o pixel e os vizinhos.'},
+
+{fam:'Espacial: realce e bordas',id:'sobel',name:'Gradiente de Sobel',tags:[['dom','Vizinhança (convolução)'],['lin','Gx, Gy lineares; magnitude não linear'],['obj','Detecção de bordas (1ª derivada)'],['img','Cinza e cor (usa luminância)']],params:[{...sliderN,max:7}],
+exp:'Estima a primeira derivada em x e em y com um kernel que combina derivada numa direção e suavização na outra (por isso é menos sensível a ruído que a diferença simples). A magnitude do gradiente é a força da borda. Gx responde a bordas verticais, Gy a bordas horizontais.',
+f:'Gx = [1 2 1]ᵀ · [−1 0 1]  =  −1 0 1      Gy = Gxᵀ =  −1 −2 −1\n                              −2 0 2                   0  0  0\n                              −1 0 1                   1  2  1\n|∇f| = √(Gx² + Gy²)\nn maior: próxima linha binomial (1 4 6 4 1 ...)',
+run:(im,p)=>{const {s,d}=sobelK(p.n),n=p.n,Kx=new Float64Array(n*n),Ky=new Float64Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){Kx[j*n+i]=s[j]*d[i];Ky[j*n+i]=d[j]*s[i]}const nrm=(s.reduce((a,b)=>a+b)/4)*(d.reduce((a,b)=>a+Math.abs(b),0)/2),y=lumA(im),gx=convA(y,im.w,im.h,Kx,n).map(v=>v/nrm),gy=convA(y,im.w,im.h,Ky,n).map(v=>v/nrm);
+return [{l:'Entrada',im},{l:'|Gx| (bordas verticais)',im:gray(im,gx.map(v=>cl(Math.abs(v))))},{l:'|Gy| (bordas horizontais)',im:gray(im,gy.map(v=>cl(Math.abs(v))))},{l:'Magnitude √(Gx²+Gy²)',im:gray(im,gx.map((v,i)=>cl(Math.hypot(v,gy[i]))))}]},
+calc:()=>{const Kx=[-1,0,1,-2,0,2,-1,0,1],Ky=[-1,-2,-1,0,0,0,1,2,1],one=P=>{const f=flat(P),gx=f.reduce((s,v,i)=>s+v*Kx[i],0),gy=f.reduce((s,v,i)=>s+v*Ky[i],0);return `Gx = ${gx} · Gy = ${gy} · |∇f| = √(${gx}² + ${gy}²) = ${f1(Math.hypot(gx,gy))} → ${Math.round(cl(Math.hypot(gx,gy)))}`};
+return `Vizinhança P ${mat(P3)} Gx = (61 + 2·61 + 64) − (52 + 2·59 + 85) = ${-52+61-2*59+2*61-85+64}<br>${one(P3)}<br><br>Canto binário ${mat(PB)} ${one(PB)} (satura: borda forte)`},
+notes:{n:'Contornos de montanhas, árvore, sol e linha do horizonte ficam brancos; o céu liso fica preto. |Gy| destaca o horizonte (borda horizontal).',t:'Aparece o grid dos blocos onde a cor muda e as margens da água bem fortes. Dentro de áreas de grama sobra a textura fraca.',b:'Só os contornos dos objetos ficam brancos, com 1 a 2 px de espessura. A linha diagonal aparece em |Gx| e em |Gy|; regiões internas e fundo dão 0.'},
+q:'<b>P:</b> Diferença entre Sobel e Laplaciano? <b>R:</b> Sobel é 1ª derivada e direcional (Gx, Gy), dá bordas grossas e magnitude ≥ 0. Laplaciano é 2ª derivada, isotrópico, dá borda dupla com cruzamento por zero e é mais sensível a ruído.'},
+
+{fam:'Frequência',id:'fgauss',name:'Passa-baixa e passa-alta gaussiano',tags:[['dom','Frequência (Fourier)'],['lin','Linear'],['obj','Suavização (PB) / realce de bordas (PA)'],['img','Cinza e cor']],params:[{k:'t',l:'tipo',opts:[['lp','passa-baixa'],['hp','passa-alta']],v:'lp'},{k:'D0',l:'corte D0 (px em 128)',min:1,max:64,step:1,v:15}],
+exp:'Transforma a imagem com a FFT, multiplica cada frequência por H(u,v), que depende só da distância D ao centro (frequência zero), e volta com a FFT inversa. O passa-baixa mantém o centro (variações lentas) e borra; o passa-alta remove o centro (inclusive o brilho médio) e deixa só bordas e detalhes. A gaussiana não tem corte abrupto, então não gera anéis (ringing).',
+f:'G(u,v) = H(u,v) · F(u,v),  g = Re{ IFFT(G) }\npassa-baixa: H = exp( −D² / 2D0² )\npassa-alta:  H = 1 − exp( −D² / 2D0² )\nD = distância de (u,v) até a origem do espectro',
+run:(im,p)=>freqOp(im,p.t=='lp'?HF.glp:HF.ghp,p.t=='hp',p.D0),
+calc:p=>{const ds=[0,p.D0/2,p.D0,2*p.D0,3*p.D0];return `D0 = ${p.D0}<table class="t"><tr><th>D</th>${ds.map(d=>`<td>${f1(d)}</td>`).join('')}</tr><tr><th>H passa-baixa</th>${ds.map(d=>`<td>${f4(HF.glp(d,p.D0))}</td>`).join('')}</tr><tr><th>H passa-alta</th>${ds.map(d=>`<td>${f4(HF.ghp(d,p.D0))}</td>`).join('')}</tr></table>Em D = D0 o passa-baixa vale e^(−1/2) ≈ 0,607. Em D = 0 (média da imagem) o passa-alta zera, por isso a saída fica centrada em 0 e precisa ser esticada para 0..255.`},
+notes:{n:'O espectro tem energia concentrada no centro (imagem suave). PB com D0 pequeno deixa só céu, montanhas e lago como manchas; PA deixa contornos sobre fundo cinza.',t:'O espectro mostra picos periódicos (cruz e grade) por causa dos blocos de 4 px repetidos. PB apaga a grade; PA realça justamente as bordas dos blocos.',b:'Espectro espalhado: bordas retas e pixels isolados têm muita alta frequência. PB vira manchas cinza; PA mostra contornos. D0 é reescalado para 32 px (D0·32/128).'},
+q:'<b>P:</b> O que o centro do espectro representa? <b>R:</b> A frequência zero, ou seja, o valor médio da imagem. Por isso o passa-alta escurece tudo e o passa-baixa preserva o brilho médio.'},
+
+{fam:'Frequência',id:'butter',name:'Passa-baixa e passa-alta de Butterworth',tags:[['dom','Frequência (Fourier)'],['lin','Linear'],['obj','Suavização (PB) / realce de bordas (PA)'],['img','Cinza e cor']],params:[{k:'t',l:'tipo',opts:[['lp','passa-baixa'],['hp','passa-alta']],v:'lp'},{k:'D0',l:'corte D0 (px em 128)',min:1,max:64,step:1,v:15},{k:'o',l:'ordem n',min:1,max:10,step:1,v:2}],
+exp:'Mesmo procedimento do gaussiano, com outra função de transferência. A ordem n controla a inclinação do corte: n baixo parece gaussiano; n alto se aproxima do filtro ideal (corte abrupto), e aí aparecem anéis (ringing) ao redor das bordas.',
+f:'passa-baixa: H = 1 / (1 + (D/D0)^2n)\npassa-alta:  H = 1 / (1 + (D0/D)^2n)\nem D = D0 os dois valem 0,5',
+run:(im,p)=>freqOp(im,p.t=='lp'?(D,d)=>HF.blp(D,d,p.o):(D,d)=>HF.bhp(D,d,p.o),p.t=='hp',p.D0),
+calc:p=>{const ds=[0,p.D0/2,p.D0,2*p.D0,3*p.D0];return `D0 = ${p.D0}, n = ${p.o}<table class="t"><tr><th>D</th>${ds.map(d=>`<td>${f1(d)}</td>`).join('')}</tr><tr><th>H passa-baixa</th>${ds.map(d=>`<td>${f4(HF.blp(d,p.D0,p.o))}</td>`).join('')}</tr><tr><th>H passa-alta</th>${ds.map(d=>`<td>${f4(HF.bhp(d,p.D0,p.o))}</td>`).join('')}</tr></table>Ex.: D = 2·D0 → PB = 1/(1 + 2^${2*p.o}) = ${f4(1/(1+Math.pow(2,2*p.o)))}. Aumentando n, H cai mais rápido depois de D0.`},
+notes:{n:'Com n = 2 parece o gaussiano. Com n = 10 e D0 pequeno surgem ondulações paralelas às bordas do horizonte e das montanhas (ringing).',t:'n alto cria ecos ao redor das bordas da água e dos blocos; PA com n alto realça a grade dos blocos de forma bem marcada.',b:'Melhor lugar para ver o ringing: com PB, n = 10 e D0 ≈ 12, aparecem contornos fantasmas paralelos ao quadrado e à moldura.'},
+q:'<b>P:</b> Por que o filtro ideal causa anéis? <b>R:</b> Um corte abrupto em frequência corresponde a uma função sinc no espaço, cujos lóbulos laterais aparecem como anéis. Butterworth de ordem baixa e gaussiano evitam isso.'},
+
+{fam:'Ruído e restauração',id:'rgauss',name:'Ruído aditivo gaussiano',tags:[['dom','Ruído (ponto a ponto, aleatório)'],['lin','Aditivo'],['obj','Degradação (modelo de ruído)'],['img','Cinza e cor']],params:[{k:'mu',l:'média μ',min:-60,max:60,step:1,v:0},{k:'s',l:'intensidade σ',min:0,max:80,step:1,v:20},{k:'seed',l:'semente',min:1,max:50,step:1,v:1}],
+exp:'Soma a cada pixel (e a cada canal) um valor sorteado de uma normal com média μ e desvio σ. μ desloca o brilho médio, σ controla a intensidade. Valores fora de 0..255 são cortados. Modela ruído de sensor e eletrônico.',
+f:'g(x,y) = f(x,y) + η(x,y),   η ~ N(μ, σ²)\nBox-Muller: z = √(−2 ln u1) · cos(2π u2),  η = μ + σ·z\nu1, u2 uniformes em (0,1)',
+run:(im,p)=>{const o=gaussNoise(im,p.mu,p.s,p.seed);return [{l:'Entrada',im},{l:`Com ruído (μ=${p.mu}, σ=${p.s})`,im:o},{l:'Histograma da entrada',h:lumA(im)},{l:'Histograma com ruído',h:lumA(o)}]},
+calc:p=>{const z=Math.sqrt(-2*Math.log(.3))*Math.cos(2*Math.PI*.7),e=p.mu+p.s*z;return `u1 = 0,3, u2 = 0,7 → z = √(−2·ln 0,3) · cos(2π·0,7) = ${f4(Math.sqrt(-2*Math.log(.3)))} · ${f4(Math.cos(2*Math.PI*.7))} = ${f4(z)}<br>η = ${p.mu} + ${p.s}·${f4(z)} = ${f2(e)}<br>r = 100 → ${f1(100+e)} → ${Math.round(cl(100+e))}<br>r = 255 → ${f1(255+e)} → ${Math.round(cl(255+e))} (corte em 255)`},
+notes:{n:'Granulado colorido em toda a foto (cada canal recebe ruído independente); mais visível no céu liso.',t:'As áreas de cor uniforme ganham granulação; a textura dos blocos se confunde com o ruído.',b:'O histograma mostra o efeito: os dois picos viram duas gaussianas, metade cortada em 0 e em 255 (o ruído só aparece para dentro). Pretos ficam cinza escuro granulado, brancos cinza claro.'},
+q:'<b>P:</b> Qual filtro reduz ruído gaussiano? <b>R:</b> Filtros de média (gaussiano, passa-baixa). A mediana funciona melhor para ruído impulsivo, não gaussiano.'},
+
+{fam:'Ruído e restauração',id:'rsp',name:'Ruído sal, pimenta e sal e pimenta',tags:[['dom','Ruído (impulsivo, aleatório)'],['lin','Não aditivo'],['obj','Degradação (modelo de ruído)'],['img','Cinza e cor']],params:[{k:'ps',l:'Ps (sal)',min:0,max:.5,step:.01,v:.05},{k:'pp',l:'Pp (pimenta)',min:0,max:.5,step:.01,v:.05},{k:'seed',l:'semente',min:1,max:50,step:1,v:1}],
+exp:'Cada pixel vira preto (pimenta) com probabilidade Pp, branco (sal) com probabilidade Ps, ou fica como está. Ps = 0 é só pimenta; Pp = 0 é só sal; os dois juntos é sal e pimenta. O ruído substitui o valor (não soma), por isso é chamado impulsivo. Modela falhas de transmissão e pixels mortos.',
+f:'u ~ U(0,1) por pixel\ng = 0     se u < Pp\ng = 255   se Pp ≤ u < Pp + Ps\ng = f     caso contrário',
+run:(im,p)=>{const o=spNoise(im,p.ps,p.pp,p.seed);return [{l:'Entrada',im},{l:`Ps=${f2(p.ps)}, Pp=${f2(p.pp)}`,im:o},{l:'Histograma com ruído',h:lumA(o)}]},
+calc:p=>{const us=[.01,.04,.07,.09,.5,.95];return `Pp = ${f2(p.pp)}, Ps = ${f2(p.ps)}<table class="t"><tr><th>u</th>${us.map(u=>`<td>${f2(u)}</td>`).join('')}</tr><tr><th>saída</th>${us.map(u=>`<td>${u<p.pp?'0 (pimenta)':u<+p.pp+ +p.ps?'255 (sal)':'f (igual)'}</td>`).join('')}</tr></table>Fração esperada de pixels alterados: Pp + Ps = ${f2(+p.pp+ +p.ps)}`},
+notes:{n:'Pontos pretos e brancos espalhados; o branco some no céu claro e no sol, o preto some nas montanhas escuras.',t:'Pontos preto e branco puros, fáceis de distinguir da paleta de cores do terreno.',b:'Na binária o sal só é visível no fundo preto e a pimenta só dentro dos objetos brancos: o ruído é dos mesmos valores da imagem. O histograma continua com só 0 e 255, mudam as alturas.'},
+q:'<b>P:</b> Como aparece no histograma? <b>R:</b> Dois picos extras em 0 e 255, com alturas proporcionais a Pp e Ps.'},
+
+{fam:'Ruído e restauração',id:'adapt',name:'Filtro adaptativo de mediana',tags:[['dom','Vizinhança (janela variável)'],['lin','Não linear (estatística de ordem)'],['obj','Restauração'],['img','Cinza e cor']],params:[{k:'smax',l:'janela máxima Smax',min:3,max:15,step:2,v:7},{k:'d',l:'densidade do sal e pimenta',min:0,max:.6,step:.05,v:.3},{k:'seed',l:'semente',min:1,max:50,step:1,v:1}],
+exp:'Começa com janela 3×3. Etapa A: se a mediana não é um extremo (zmin < zmed < zmax), vai para a etapa B; senão aumenta a janela, até Smax (aí devolve zmed). Etapa B: se o próprio pixel não é extremo (zmin < zxy < zmax) ele é mantido (não é ruído); senão é trocado pela mediana. Assim só pixels de ruído são alterados, e funciona com ruído denso, onde a mediana fixa falha.',
+f:'Etapa A: A1 = zmed − zmin, A2 = zmed − zmax\n  se A1 > 0 e A2 < 0 → etapa B\n  senão aumenta a janela; se S > Smax → saída zmed\nEtapa B: B1 = zxy − zmin, B2 = zxy − zmax\n  se B1 > 0 e B2 < 0 → saída zxy\n  senão → saída zmed',
+run:(im,p)=>{const src=spNoise(im,p.d/2,p.d/2,p.seed);return [{l:`Entrada com sal e pimenta ${Math.round(p.d*100)}%`,im:src},{l:'Mediana fixa 3×3 (comparação)',im:perCh(src,(a,w,h)=>orderA(a,w,h,3,PICK.med))},{l:`Adaptativa Smax=${p.smax}`,im:perCh(src,(a,w,h)=>adaptA(a,w,h,p.smax))}]},
+calc:p=>{const P5=[[12,255,30,41,0],[0,255,0,255,38],[25,0,255,255,50],[33,255,0,0,47],[29,36,44,255,40]];let out='',s=3;for(;;s+=2){const r=s>>1,b=[];for(let j=2-r;j<=2+r;j++)for(let i=2-r;i<=2+r;i++)b.push(P5[j][i]);b.sort((x,y)=>x-y);const mn=b[0],mx=b[b.length-1],md=b[b.length>>1];out+=`Janela ${s}×${s}: zmin = ${mn}, zmed = ${md}, zmax = ${mx}. `;if(mn<md&&md<mx){out+=`Etapa A ok (${mn} < ${md} < ${mx}). Etapa B: zxy = 255 não está entre ${mn} e ${mx} → é ruído → saída ${md}.`;break}if(s+2>Math.min(p.smax,5)){out+=`zmed é extremo e S chegou ao limite → saída ${md}.`;break}out+='zmed é extremo → aumenta a janela.<br>'}
+return `Vizinhança 5×5 com muito ruído, centro zxy = 255:<br>${mat(P5)}<br>${out}<br><br>Uma mediana fixa 3×3 daria 255 aqui (o ruído venceria a votação).`},
+notes:{n:'Com 30% de ruído a mediana 3×3 deixa muitos pontos; a adaptativa limpa quase tudo e preserva o contorno das montanhas e do sol.',t:'A adaptativa mantém bordas retas dos blocos e a textura, porque pixels que não são extremos não são tocados.',b:'Caso difícil: a imagem só tem 0 e 255, os mesmos valores do ruído. zmin = 0 e zmax = 255 quase sempre, então a etapa A falha e a janela cresce até Smax, saindo a mediana. Funciona como uma mediana grande: o ruído some, mas cantos e a linha fina também.'},
+q:'<b>P:</b> Vantagem sobre a mediana fixa? <b>R:</b> Lida com densidades altas aumentando a janela e não altera pixels que não são ruído, então borra menos.'}
+];
+
+// ---------- page ----------
+const famOrder=[...new Set(OPS.map(o=>o.fam))];
+const $=s=>document.querySelector(s);
+$('#nav').innerHTML='<a href="#" style="font-weight:600">Topo</a>'+famOrder.map(f=>`<h3>${f}</h3>`+OPS.filter(o=>o.fam==f).map(o=>`<a href="#${o.id}">${o.name}</a>`).join('')).join('');
+$('#summary').innerHTML='<tr><th>Operação</th><th>Domínio</th><th>Linearidade</th><th>Objetivo</th><th>Imagem</th><th>Parâmetros</th></tr>'+OPS.map(o=>`<tr><td><a href="#${o.id}">${o.name}</a></td>${o.tags.map(t=>`<td>${t[1]}</td>`).join('')}<td>${o.params.map(p=>p.l).join(', ')||'nenhum'}</td></tr>`).join('');
+IMGS.forEach(s=>$('#sources').appendChild(fig({l:s.name,im:s.im},s.cls)));
+{const b=IMGS[2].im;let t='';for(let y=0;y<32;y++){for(let x=0;x<32;x++)t+=b.d[y*32+x]?'<i>1</i>':'0';t+='\n'}$('#binmat').innerHTML=t}
+
+OPS.forEach(op=>{const p={};op.params.forEach(q=>p[q.k]=q.v);
+const sec=document.createElement('section');sec.className='op';sec.id=op.id;
+sec.innerHTML=`<h2>${op.name}</h2><div class="tags">${op.tags.map(t=>`<span class="tag t-${t[0]}">${t[1]}</span>`).join('')}</div>
+<div class="grid2"><div><p>${op.exp}</p></div><div class="formula">${op.f}</div></div>
+${op.params.length?'<div class="controls"></div>':''}<div class="rows"></div>
+<details class="calc" open><summary>Cálculo passo a passo</summary><div class="calcout"></div></details><div class="q">${op.q}</div>`;
+$('#ops').appendChild(sec);
+const ctr=sec.querySelector('.controls');
+op.params.forEach(q=>{const lab=document.createElement('label');lab.append(q.l+' ');let el;
+if(q.opts){el=document.createElement('select');q.opts.forEach(([v,t])=>el.add(new Option(t,v,false,String(v)==String(q.v))));lab.append(el)}
+else{el=document.createElement('input');Object.assign(el,{type:'range',min:q.min,max:q.max,step:q.step,value:q.v});const o=document.createElement('output');o.textContent=q.v;lab.append(el,o);el.addEventListener('input',()=>o.textContent=el.value)}
+el.addEventListener(q.opts?'change':'input',()=>{p[q.k]=q.opts?el.value:+el.value;schedule()});ctr.appendChild(lab)});
+let pend=0;const schedule=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;render()})}};
+function render(){const rows=sec.querySelector('.rows');rows.innerHTML='';
+IMGS.forEach(s=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<h4>${s.name}</h4>`;const fs=document.createElement('div');fs.className='figs';op.run(s.im,p).forEach(it=>fs.appendChild(fig(it,s.cls)));d.appendChild(fs);d.insertAdjacentHTML('beforeend',`<div class="note"><b>O que observar:</b> ${op.notes[s.k]}</div>`);rows.appendChild(d)});
+sec.querySelector('.calcout').innerHTML=op.calc(p)}
+render()});
+</script>
+</body>
+</html>

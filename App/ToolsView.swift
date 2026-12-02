@@ -90,22 +90,21 @@ struct ToolsView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Operação", selection: Binding(
-                get: { model.operation.id },
-                set: { id in if let op = Operations.all.first(where: { $0.id == id }) { model.select(op) } }
-            )) {
+            // A Menu, not a Picker: the macOS Picker drops the second Text, a Menu button shows it
+            // as a subtitle, so the list tells the ops apart at a glance.
+            Menu {
                 ForEach(OperationFamily.allCases, id: \.self) { family in
                     Section(family.rawValue) {
                         ForEach(Operations.all.filter { $0.family == family }, id: \.id) { op in
-                            // Menus show the second Text as a subtitle under the name.
-                            VStack(alignment: .leading) {
+                            Button { model.select(op) } label: {
                                 Text(!op.worksOnGray ? "\(op.name) (só colorida)" : !op.worksOnColour ? "\(op.name) (só cinza)" : op.name)
                                 Text("\(op.summary) (\(op.formula))")
                             }
-                            .tag(op.id)
                         }
                     }
                 }
+            } label: {
+                Text(model.operation.name)
             }
             .tint(Palette.lutea)
             .accessibilityIdentifier("op-picker")
@@ -244,16 +243,88 @@ struct HistogramChart: View {
 }
 
 /// Ferramentas on its own, with Abrir PNG: the straight path the grader uses.
+/// The arrows step through the gallery; Galeria shows it as a grid.
 struct ToolsWindow: View {
     @State private var model = ToolsModel()
+    @State private var showingGallery = false
+    private let volumen = Volumen.shared
 
     var body: some View {
         NavigationStack {
             ToolsView(model: model)
                 .navigationTitle("Ferramentas")
+                .toolbar {
+                    ToolbarItemGroup(placement: .navigation) {
+                        Button("Imagem anterior", systemImage: "chevron.left") { model.step(-1) }
+                            .keyboardShortcut(.leftArrow, modifiers: .command)
+                            .accessibilityIdentifier("tools-previous")
+                        if let position {
+                            Text(position).monospacedDigit().foregroundStyle(.secondary)
+                                .accessibilityIdentifier("tools-position")
+                        }
+                        Button("Próxima imagem", systemImage: "chevron.right") { model.step(1) }
+                            .keyboardShortcut(.rightArrow, modifiers: .command)
+                            .accessibilityIdentifier("tools-next")
+                    }
+                    ToolbarItem {
+                        Button("Galeria", systemImage: "square.grid.2x2") { showingGallery = true }
+                            .accessibilityIdentifier("tools-gallery")
+                    }
+                }
+        }
+        .sheet(isPresented: $showingGallery) {
+            GalleryView(current: model.shot) { model.open($0) }
         }
         #if os(macOS)
         .frame(minWidth: 960, minHeight: 680)
+        #endif
+    }
+
+    /// "3/12" when the image on screen is in the gallery.
+    private var position: String? {
+        guard let shot = model.shot, let index = volumen.shots.firstIndex(where: { $0.id == shot.id }) else { return nil }
+        return "\(index + 1)/\(volumen.shots.count)"
+    }
+}
+
+/// Every photo and imported PNG in the gallery; picking one loads it into Ferramentas.
+struct GalleryView: View {
+    let current: Shot?
+    let choose: (Shot) -> Void
+    @Environment(\.dismiss) private var dismiss
+    private let volumen = Volumen.shared
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                if volumen.shots.isEmpty {
+                    Text("Nulla dies sine imagine.").italic().foregroundStyle(.secondary).padding(.top, 80)
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 4)], spacing: 4) {
+                    ForEach(volumen.shots) { shot in
+                        Button { choose(shot); dismiss() } label: {
+                            ShotThumbnail(shot: shot)
+                                .overlay {
+                                    if shot.id == current?.id {
+                                        Rectangle().stroke(Palette.lutea, lineWidth: 3)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("gallery-item")
+                    }
+                }
+                .padding(8)
+            }
+            .background(Palette.nero)
+            .navigationTitle("Galeria")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } }
+            }
+        }
+        .preferredColorScheme(.dark)
+        #if os(macOS)
+        .frame(minWidth: 640, minHeight: 480)
         #endif
     }
 }

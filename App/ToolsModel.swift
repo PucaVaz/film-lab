@@ -32,14 +32,34 @@ final class ToolsModel {
         run()
     }
 
+    /// The gallery photo on screen, so the arrows know where they are.
+    private(set) var shot: Shot?
+
+    /// Abrir PNG: the file goes into the gallery too, so the arrows and Galeria can reach it again.
     func load(from url: URL) {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         do {
-            setOriginal(try PDIImage(contentsOf: url))
+            open(try Volumen.shared.importPNG(from: url))
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Loads a gallery photo's untouched original. The chosen op and its values stay.
+    func open(_ shot: Shot) {
+        do {
+            setOriginal(try Volumen.shared.original(of: shot))
+            self.shot = shot
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Previous (−1) or next (+1) photo in the gallery, wrapping around at the ends.
+    func step(_ offset: Int) {
+        let shots = Volumen.shared.shots
+        guard !shots.isEmpty else { return }
+        let index = shot.flatMap { current in shots.firstIndex { $0.id == current.id } }
+        open(shots[index.map { ($0 + offset + shots.count) % shots.count } ?? 0])
     }
 
     func select(_ op: any ImageOperation) {

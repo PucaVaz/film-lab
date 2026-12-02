@@ -125,7 +125,10 @@ struct EffectGridOverlay: View {
                                 .accessibilityIdentifier("effect-hint")
                         }
                     }
-                    .shadow(color: .black, radius: 2)
+                    // Dark backing: thresholded and sliced cells are mostly white.
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 4))
                     .padding(.horizontal, 4)
                     .padding(.bottom, 8)
                 }
