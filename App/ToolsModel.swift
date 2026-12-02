@@ -57,7 +57,7 @@ final class ToolsModel {
 
     var isAvailable: Bool {
         guard let original else { return false }
-        return original.kind == .rgb || operation.worksOnGray
+        return original.kind == .rgb ? operation.worksOnColour : operation.worksOnGray
     }
 
     /// Always runs on the original, never on the previous result. Debounced so dragging a slider

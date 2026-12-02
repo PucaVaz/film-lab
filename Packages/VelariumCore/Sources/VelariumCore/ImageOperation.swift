@@ -48,10 +48,16 @@ public enum OperationFamily: String, CaseIterable, Sendable {
 public protocol ImageOperation: Sendable {
     var id: String { get }
     var name: String { get }
+    /// One sentence on what the op does, shown under the name in the picker.
+    var summary: String { get }
+    /// Short hint of the math, shown in parentheses after the summary.
+    var formula: String { get }
     var family: OperationFamily { get }
     var parameters: [Parameter] { get }
     /// False for ops that need colour, like the RGB and HSV splits. The UI disables them on gray images.
     var worksOnGray: Bool { get }
+    /// False for gray-only ops, like histogram equalisation. The UI disables them on colour images.
+    var worksOnColour: Bool { get }
     /// True when the UI should show the before and after histograms (histogram equalisation).
     var showsHistograms: Bool { get }
 
@@ -76,6 +82,7 @@ public struct ExtraImage: Sendable {
 
 public extension ImageOperation {
     var worksOnGray: Bool { true }
+    var worksOnColour: Bool { true }
     var showsHistograms: Bool { false }
     var defaultValues: [Double] { parameters.map(\.defaultValue) }
     func extraImages(for image: PDIImage, values: [Double], gpu: GPU) throws -> [ExtraImage] { [] }
