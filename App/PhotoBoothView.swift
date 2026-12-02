@@ -100,6 +100,18 @@ struct PhotoBoothView: View {
             .keyboardShortcut(.return, modifiers: [])
             .accessibilityLabel("Fotografar")
             .accessibilityIdentifier("shutter")
+            .overlay(alignment: .leading) {
+                Picker("Quadros por segundo", selection: $model.fps) {
+                    ForEach(CameraModel.fpsOptions, id: \.self) { fps in
+                        Text(fps == 0 ? "Máx fps" : "\(fps.formatted()) fps").tag(fps)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+                .offset(x: 52 + 16)
+                .accessibilityIdentifier("fps-menu")
+            }
         }
         .frame(height: 72)
         .background(LinearGradient(colors: [Color(white: 0.22), Color(white: 0.12)], startPoint: .top, endPoint: .bottom))

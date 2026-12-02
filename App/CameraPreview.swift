@@ -17,6 +17,16 @@ final class FilmPreviewRenderer: NSObject, MTKViewDelegate {
     private var cellInput: MTLTexture?
     private var cellOutput: MTLTexture?
     private var frame: UInt32 = 0
+    private var lastDrawn: DrawKey?
+
+    /// What a drawn picture depends on. Same key, same picture, so a held low-fps frame isn't redrawn
+    /// (its grain would otherwise flicker on a frozen image).
+    private struct DrawKey: Equatable {
+        var cameraFrame: Int
+        var look: FilmLook
+        var showsGrid: Bool
+        var size: CGSize
+    }
 
     init(gpu: GPU, camera: CameraController) {
         self.gpu = gpu
@@ -42,6 +52,8 @@ final class FilmPreviewRenderer: NSObject, MTKViewDelegate {
     }
 
     func draw(in view: MTKView) {
+        let key = DrawKey(cameraFrame: camera.frameNumber, look: look, showsGrid: showsGrid, size: view.drawableSize)
+        guard key != lastDrawn else { return }
         guard let drawable = view.currentDrawable,
               let current = camera.currentTexture(),
               let commands = gpu.queue.makeCommandBuffer(),
@@ -93,6 +105,7 @@ final class FilmPreviewRenderer: NSObject, MTKViewDelegate {
             return
         }
         encoder.endEncoding()
+        lastDrawn = key
         commands.present(drawable)
         commands.addCompletedHandler { _ in _ = keepAlive }
         commands.commit()
@@ -153,6 +166,11 @@ final class CameraModel {
     static let pageCount = CameraEffect.pages.count + 1
     var flash = false
     var cameraDenied = false
+    /// Preview frame rate cap from the menu next to the shutter; 0 is "Máx" (every camera frame).
+    var fps: Double = 0 {
+        didSet { camera.setFrameRate(fps) }
+    }
+    static let fpsOptions: [Double] = [0, 15, 10, 5, 2, 1, 0.5]
 
     /// Name shown in the bar: the effect when one is on, otherwise the film.
     var title: String { effect?.name ?? stock.name }
@@ -182,6 +200,7 @@ final class CameraModel {
     // ponytail: polls the newest camera frame in a loop; drive it from the camera callback if it ever lags.
     private func runEffects() async {
         var seed = 0
+        var last: (frame: Int, ids: [String])?
         while !Task.isCancelled {
             let onPage = showsGrid && page > 0
             let wanted: [CameraEffect?] = onPage ? CameraEffect.pages[page - 1] : showsGrid ? [] : effect.map { [Optional($0)] } ?? []
@@ -189,6 +208,13 @@ final class CameraModel {
                 try? await Task.sleep(for: .milliseconds(100))
                 continue
             }
+            // A held low-fps frame with the same effects on screen: nothing new to compute.
+            let ids = wanted.map { $0?.id ?? CameraModel.normalID }, cameraFrame = camera.frameNumber
+            if let last, last.frame == cameraFrame, last.ids == ids {
+                try? await Task.sleep(for: .milliseconds(15))
+                continue
+            }
+            last = (cameraFrame, ids)
             seed += 1
             let camera = camera, maxSide = onPage ? 320 : 720, frameSeed = seed
             let frames: [String: CGImage] = await Task.detached(priority: .userInitiated) {

@@ -11,6 +11,9 @@ final class CameraController: NSObject, @unchecked Sendable, AVCaptureVideoDataO
     private var textureCache: CVMetalTextureCache?
     private let lock = NSLock()
     private var latest: CVPixelBuffer?
+    private var minInterval: Double = 0
+    private var lastAccepted: Double = -.infinity
+    private var acceptedFrames = 0
     private(set) var position: AVCaptureDevice.Position = .back
     private(set) var isAuthorized = false
 
@@ -88,11 +91,28 @@ final class CameraController: NSObject, @unchecked Sendable, AVCaptureVideoDataO
         #endif
     }
 
+    /// Caps how often a new camera frame is let through; 0 means every frame. Below the camera's own
+    /// rate the preview, the live effects and the shutter all see the same held frame.
+    func setFrameRate(_ fps: Double) {
+        lock.lock(); defer { lock.unlock() }
+        minInterval = fps > 0 ? 1 / fps : 0
+    }
+
+    /// Goes up by one each time a new frame is let through, so viewers can skip redrawing a held one.
+    var frameNumber: Int {
+        lock.lock(); defer { lock.unlock() }
+        return acceptedFrames
+    }
+
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        lock.lock()
+        let time = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
+        lock.lock(); defer { lock.unlock() }
+        // 5% slack so 15 fps from a 30 fps camera keeps every 2nd frame despite timestamp jitter.
+        guard time - lastAccepted >= minInterval * 0.95 else { return }
+        lastAccepted = time
         latest = buffer
-        lock.unlock()
+        acceptedFrames += 1
     }
 
     private func latestBuffer() -> CVPixelBuffer? {
